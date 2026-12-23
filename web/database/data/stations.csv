@@ -1,0 +1,101 @@
+﻿code,name,province,region,lat,lng,power_kw,total_ports,available_ports,status
+STN_001,WT Charge Hà Nội #1 (TTTM),Hà Nội,Bắc,20.97645,105.80455,120,2,1,available
+STN_002,WT Charge Hà Nội #2 (TTTM),Hà Nội,Bắc,20.9798,105.8826,30,6,0,busy
+STN_003,WT Charge Hà Nội #3 (Khách sạn & Resort),Hà Nội,Bắc,20.92158,105.82198,30,6,6,available
+STN_004,WT Charge Hà Nội #4 (Cửa hàng tiện lợi),Hà Nội,Bắc,20.95666,105.84273,120,2,2,available
+STN_005,WT Charge Hà Nội #1 (TTTM),Hà Nội,Bắc,20.97611,105.87558,120,2,2,available
+STN_006,WT Charge Hà Nội #2 (Khách sạn & Resort),Hà Nội,Bắc,20.98341,105.88716,120,2,0,busy
+STN_007,WT Charge Hà Nội #3 (Khách sạn & Resort),Hà Nội,Bắc,20.96233,105.93921,30,6,6,available
+STN_008,WT Charge Hà Nội #1 (Trạm dừng nghỉ),Hà Nội,Bắc,21.25339,105.79175,60,6,1,available
+STN_009,WT Charge Hà Nội #2 (Cửa hàng tiện lợi),Hà Nội,Bắc,21.24328,105.84787,60,2,0,busy
+STN_010,WT Charge Hà Nội #3 (Cửa hàng tiện lợi),Hà Nội,Bắc,21.21451,105.83427,60,4,2,available
+STN_011,WT Charge Hải Phòng #1 (Trạm dừng nghỉ),Hải Phòng,Bắc,20.84106,106.70462,30,6,5,available
+STN_012,WT Charge Hải Phòng #2 (Trạm dừng nghỉ),Hải Phòng,Bắc,20.79261,106.67725,60,6,1,available
+STN_013,WT Charge Hải Phòng #3 (Khách sạn & Resort),Hải Phòng,Bắc,20.85186,106.71555,150,4,2,available
+STN_014,WT Charge Quảng Ninh #1 (Trạm dừng nghỉ),Quảng Ninh,Bắc,20.99377,107.02582,150,4,0,busy
+STN_015,WT Charge Quảng Ninh #2 (Bãi đỗ xe trung tâm),Quảng Ninh,Bắc,20.93874,107.0197,120,6,0,maintenance
+STN_016,WT Charge Quảng Ninh #3 (Bãi đỗ xe trung tâm),Quảng Ninh,Bắc,20.9957,107.03345,60,2,0,maintenance
+STN_017,WT Charge Bắc Ninh #1 (Khách sạn & Resort),Bắc Ninh,Bắc,21.14928,106.03554,30,2,2,available
+STN_018,WT Charge Bắc Ninh #2 (TTTM),Bắc Ninh,Bắc,21.14682,106.06565,150,6,5,available
+STN_019,WT Charge Lạng Sơn #1 (Cửa hàng tiện lợi),Lạng Sơn,Bắc,21.86993,106.72681,120,6,1,available
+STN_020,WT Charge Lạng Sơn #2 (TTTM),Lạng Sơn,Bắc,21.84783,106.75734,120,6,5,available
+STN_021,WT Charge Thái Nguyên #1 (Khách sạn & Resort),Thái Nguyên,Bắc,21.60055,105.80706,60,2,1,available
+STN_022,WT Charge Thái Nguyên #2 (TTTM),Thái Nguyên,Bắc,21.60801,105.86322,30,6,4,available
+STN_023,WT Charge Phú Thọ #1 (Khách sạn & Resort),Phú Thọ,Bắc,21.28777,105.38967,120,2,1,available
+STN_024,WT Charge Phú Thọ #2 (Trạm dừng nghỉ),Phú Thọ,Bắc,21.36293,105.36471,150,2,0,maintenance
+STN_025,WT Charge Lào Cai #1 (Khách sạn & Resort),Lào Cai,Bắc,22.44746,103.97328,60,4,0,maintenance
+STN_026,WT Charge Lào Cai #2 (Cửa hàng tiện lợi),Lào Cai,Bắc,22.47398,103.94956,60,6,4,available
+STN_027,WT Charge Hòa Bình #1 (Cửa hàng tiện lợi),Hòa Bình,Bắc,20.80773,105.33988,30,2,1,available
+STN_028,WT Charge Hòa Bình #2 (Trạm dừng nghỉ),Hòa Bình,Bắc,20.77019,105.34315,60,2,1,available
+STN_029,WT Charge Ninh Bình #1 (Trạm dừng nghỉ),Ninh Bình,Bắc,20.21167,105.93233,120,2,0,maintenance
+STN_030,WT Charge Ninh Bình #2 (Khách sạn & Resort),Ninh Bình,Bắc,20.23066,105.97319,60,6,0,maintenance
+STN_031,WT Charge Thanh Hóa #1 (Bãi đỗ xe trung tâm),Thanh Hóa,Bắc,19.80424,105.81082,150,2,1,available
+STN_032,WT Charge Thanh Hóa #2 (Bãi đỗ xe trung tâm),Thanh Hóa,Bắc,19.79359,105.7772,30,6,1,available
+STN_033,WT Charge Nghệ An #1 (Khách sạn & Resort),Nghệ An,Bắc,18.70014,105.70835,30,2,1,available
+STN_034,WT Charge Nghệ An #2 (Bãi đỗ xe trung tâm),Nghệ An,Bắc,18.67498,105.67427,120,4,1,available
+STN_035,WT Charge Hà Tĩnh #1 (TTTM),Hà Tĩnh,Trung,18.38362,105.91974,30,2,0,maintenance
+STN_036,WT Charge Hà Tĩnh #2 (Bãi đỗ xe trung tâm),Hà Tĩnh,Trung,18.39811,105.92607,60,2,0,busy
+STN_037,WT Charge Quảng Bình #1 (TTTM),Quảng Bình,Trung,17.46722,106.65512,30,2,0,busy
+STN_038,WT Charge Quảng Bình #2 (Khách sạn & Resort),Quảng Bình,Trung,17.51258,106.60117,150,4,0,busy
+STN_039,WT Charge Quảng Trị #1 (Khách sạn & Resort),Quảng Trị,Trung,16.83087,107.0991,60,4,1,available
+STN_040,WT Charge Quảng Trị #2 (Khách sạn & Resort),Quảng Trị,Trung,16.83752,107.06079,120,2,2,available
+STN_041,WT Charge Thừa Thiên Huế #1 (TTTM),Thừa Thiên Huế,Trung,16.50144,107.5937,30,6,2,available
+STN_042,WT Charge Thừa Thiên Huế #2 (Khách sạn & Resort),Thừa Thiên Huế,Trung,16.47225,107.60667,60,4,2,available
+STN_043,WT Charge Thừa Thiên Huế #3 (Khách sạn & Resort),Thừa Thiên Huế,Trung,16.47221,107.60164,150,6,0,maintenance
+STN_044,WT Charge Đà Nẵng #1 (Cửa hàng tiện lợi),Đà Nẵng,Trung,16.01225,108.17162,60,6,2,available
+STN_045,WT Charge Đà Nẵng #2 (TTTM),Đà Nẵng,Trung,16.00082,108.14795,120,4,1,available
+STN_046,WT Charge Đà Nẵng #3 (Trạm dừng nghỉ),Đà Nẵng,Trung,16.00645,108.17736,30,2,0,maintenance
+STN_047,WT Charge Đà Nẵng #4 (Cửa hàng tiện lợi),Đà Nẵng,Trung,16.01073,108.09942,120,2,2,available
+STN_048,WT Charge Quảng Nam #1 (TTTM),Quảng Nam,Trung,15.5428,108.50404,120,6,0,maintenance
+STN_049,WT Charge Quảng Nam #2 (TTTM),Quảng Nam,Trung,15.58871,108.47891,30,2,1,available
+STN_050,WT Charge Quảng Ngãi #1 (Cửa hàng tiện lợi),Quảng Ngãi,Trung,15.14322,108.77339,120,6,6,available
+STN_051,WT Charge Quảng Ngãi #2 (Cửa hàng tiện lợi),Quảng Ngãi,Trung,15.09472,108.81648,120,6,0,busy
+STN_052,WT Charge Bình Định #1 (Cửa hàng tiện lợi),Bình Định,Trung,13.81938,109.25085,30,6,0,busy
+STN_053,WT Charge Bình Định #2 (Bãi đỗ xe trung tâm),Bình Định,Trung,13.74187,109.20472,60,6,2,available
+STN_054,WT Charge Bình Định #3 (Khách sạn & Resort),Bình Định,Trung,13.78755,109.21319,30,2,1,available
+STN_055,WT Charge Phú Yên #1 (Cửa hàng tiện lợi),Phú Yên,Trung,13.05374,109.30913,60,4,1,available
+STN_056,WT Charge Phú Yên #2 (TTTM),Phú Yên,Trung,13.08332,109.35988,30,4,2,available
+STN_057,WT Charge Khánh Hòa #1 (Trạm dừng nghỉ),Khánh Hòa,Trung,12.22563,109.20209,150,6,2,available
+STN_058,WT Charge Khánh Hòa #2 (Bãi đỗ xe trung tâm),Khánh Hòa,Trung,12.28166,109.22467,150,2,2,available
+STN_059,WT Charge Khánh Hòa #3 (Bãi đỗ xe trung tâm),Khánh Hòa,Trung,12.266,109.22947,60,4,1,available
+STN_060,WT Charge Ninh Thuận #1 (Cửa hàng tiện lợi),Ninh Thuận,Trung,11.5978,109.02087,60,2,0,busy
+STN_061,WT Charge Ninh Thuận #2 (Bãi đỗ xe trung tâm),Ninh Thuận,Trung,11.54677,109.01518,60,2,1,available
+STN_062,WT Charge Bình Thuận #1 (Bãi đỗ xe trung tâm),Bình Thuận,Trung,10.91344,108.13489,120,4,0,maintenance
+STN_063,WT Charge Bình Thuận #2 (Trạm dừng nghỉ),Bình Thuận,Trung,10.94506,108.13303,120,2,2,available
+STN_064,WT Charge Bình Thuận #3 (Bãi đỗ xe trung tâm),Bình Thuận,Trung,10.93615,108.14562,30,2,0,maintenance
+STN_065,WT Charge Lâm Đồng #1 (TTTM),Lâm Đồng,Trung,11.92651,108.48408,150,6,0,maintenance
+STN_066,WT Charge Lâm Đồng #2 (TTTM),Lâm Đồng,Trung,11.93007,108.46519,120,2,0,busy
+STN_067,WT Charge Lâm Đồng #3 (TTTM),Lâm Đồng,Trung,11.94219,108.48589,60,4,0,busy
+STN_068,WT Charge Đồng Nai #1 (Cửa hàng tiện lợi),Đồng Nai,Nam,10.9832,107.18147,120,6,6,available
+STN_069,WT Charge Đồng Nai #2 (Trạm dừng nghỉ),Đồng Nai,Nam,10.94344,107.15862,120,4,2,available
+STN_070,WT Charge Đồng Nai #3 (Cửa hàng tiện lợi),Đồng Nai,Nam,10.93564,107.18323,60,6,0,maintenance
+STN_071,WT Charge Bà Rịa - Vũng Tàu #1 (Khách sạn & Resort),Bà Rịa - Vũng Tàu,Nam,10.48715,107.19744,120,4,4,available
+STN_072,WT Charge Bà Rịa - Vũng Tàu #2 (Trạm dừng nghỉ),Bà Rịa - Vũng Tàu,Nam,10.5052,107.1514,150,4,4,available
+STN_073,WT Charge Bình Dương #1 (Trạm dừng nghỉ),Bình Dương,Nam,10.9947,106.63244,120,2,2,available
+STN_074,WT Charge Bình Dương #2 (Khách sạn & Resort),Bình Dương,Nam,11.00799,106.62016,30,2,0,busy
+STN_075,WT Charge Bình Dương #3 (Trạm dừng nghỉ),Bình Dương,Nam,11.01188,106.61345,150,6,0,maintenance
+STN_076,WT Charge TP. Hồ Chí Minh #1 (TTTM),TP. Hồ Chí Minh,Nam,10.81915,106.73556,150,2,1,available
+STN_077,WT Charge TP. Hồ Chí Minh #2 (Trạm dừng nghỉ),TP. Hồ Chí Minh,Nam,10.82456,106.7207,150,2,0,maintenance
+STN_078,WT Charge TP. Hồ Chí Minh #3 (Khách sạn & Resort),TP. Hồ Chí Minh,Nam,10.83707,106.71192,60,4,0,maintenance
+STN_079,WT Charge TP. Hồ Chí Minh #4 (Bãi đỗ xe trung tâm),TP. Hồ Chí Minh,Nam,10.80809,106.7865,150,6,0,maintenance
+STN_080,WT Charge TP. Hồ Chí Minh #1 (Bãi đỗ xe trung tâm),TP. Hồ Chí Minh,Nam,10.87445,106.61771,60,6,0,busy
+STN_081,WT Charge TP. Hồ Chí Minh #2 (Trạm dừng nghỉ),TP. Hồ Chí Minh,Nam,10.82303,106.59065,120,6,0,busy
+STN_082,WT Charge TP. Hồ Chí Minh #3 (Cửa hàng tiện lợi),TP. Hồ Chí Minh,Nam,10.82441,106.57537,120,2,2,available
+STN_083,WT Charge TP. Hồ Chí Minh #1 (Trạm dừng nghỉ),TP. Hồ Chí Minh,Nam,10.71057,106.56235,60,2,0,busy
+STN_084,WT Charge TP. Hồ Chí Minh #2 (Bãi đỗ xe trung tâm),TP. Hồ Chí Minh,Nam,10.69378,106.56088,150,4,0,maintenance
+STN_085,WT Charge TP. Hồ Chí Minh #3 (TTTM),TP. Hồ Chí Minh,Nam,10.66762,106.57372,150,4,0,maintenance
+STN_086,WT Charge Tây Ninh #1 (Cửa hàng tiện lợi),Tây Ninh,Nam,11.34211,106.1222,150,4,3,available
+STN_087,WT Charge Tây Ninh #2 (Khách sạn & Resort),Tây Ninh,Nam,11.33281,106.13011,150,6,0,maintenance
+STN_088,WT Charge Long An #1 (TTTM),Long An,Nam,10.5688,106.40394,120,4,0,busy
+STN_089,WT Charge Long An #2 (Trạm dừng nghỉ),Long An,Nam,10.523,106.4202,150,6,4,available
+STN_090,WT Charge Tiền Giang #1 (TTTM),Tiền Giang,Nam,10.40326,106.36307,150,6,0,maintenance
+STN_091,WT Charge Tiền Giang #2 (Bãi đỗ xe trung tâm),Tiền Giang,Nam,10.32256,106.35358,150,2,2,available
+STN_092,WT Charge Vĩnh Long #1 (Cửa hàng tiện lợi),Vĩnh Long,Nam,10.23816,105.96812,120,4,4,available
+STN_093,WT Charge Vĩnh Long #2 (TTTM),Vĩnh Long,Nam,10.28384,105.96953,30,4,1,available
+STN_094,WT Charge Cần Thơ #1 (Trạm dừng nghỉ),Cần Thơ,Nam,10.06808,105.78737,60,2,0,maintenance
+STN_095,WT Charge Cần Thơ #2 (Cửa hàng tiện lợi),Cần Thơ,Nam,10.02167,105.74452,30,6,4,available
+STN_096,WT Charge Cần Thơ #3 (Khách sạn & Resort),Cần Thơ,Nam,10.06922,105.717,30,2,1,available
+STN_097,WT Charge Kiên Giang #1 (Khách sạn & Resort),Kiên Giang,Nam,9.96981,105.06398,150,4,1,available
+STN_098,WT Charge Kiên Giang #2 (Khách sạn & Resort),Kiên Giang,Nam,10.02966,105.09235,30,6,6,available
+STN_099,WT Charge Cà Mau #1 (Bãi đỗ xe trung tâm),Cà Mau,Nam,9.2043,105.17906,30,4,0,maintenance
+STN_100,WT Charge Cà Mau #2 (Bãi đỗ xe trung tâm),Cà Mau,Nam,9.19134,105.11361,120,2,0,busy

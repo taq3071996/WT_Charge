@@ -1,0 +1,41 @@
+﻿code,name,province,region,lat,lng
+JNC_HN_01,Nút giao Pháp Vân,Hà Nội,Bắc,20.9639,105.8473
+JNC_HN_02,Nút giao Cầu Thanh Trì,Hà Nội,Bắc,20.9961,105.9012
+JNC_HN_03,Nút giao Nội Bài,Hà Nội,Bắc,21.2187,105.8042
+JNC_HP_01,Nút giao Hải Phòng (CT04),Hải Phòng,Bắc,20.8229,106.6881
+JNC_QN_01,Nút giao Hạ Long,Quảng Ninh,Bắc,20.9599,107.0425
+JNC_BN_01,Nút giao Bắc Ninh,Bắc Ninh,Bắc,21.1861,106.0763
+JNC_LS_01,Nút giao Lạng Sơn,Lạng Sơn,Bắc,21.8537,106.7615
+JNC_TN_01,Nút giao Thái Nguyên,Thái Nguyên,Bắc,21.5672,105.8252
+JNC_PT_01,Nút giao Việt Trì,Phú Thọ,Bắc,21.3227,105.402
+JNC_LC_01,Nút giao Lào Cai,Lào Cai,Bắc,22.4809,103.9755
+JNC_HB_01,Nút giao Hòa Bình,Hòa Bình,Bắc,20.8133,105.3383
+JNC_NB_01,Nút giao Cao Bồ,Ninh Bình,Bắc,20.2506,105.9745
+JNC_TH_01,Nút giao Đông Xuân,Thanh Hóa,Bắc,19.8067,105.7852
+JNC_NA_01,Nút giao Vinh (CT01),Nghệ An,Bắc,18.6796,105.6813
+JNC_HT_01,Nút giao Hà Tĩnh,Hà Tĩnh,Trung,18.3559,105.8877
+JNC_QB_01,Nút giao Đồng Hới,Quảng Bình,Trung,17.4689,106.6223
+JNC_QT_01,Nút giao Đông Hà,Quảng Trị,Trung,16.8163,107.1003
+JNC_HUE_01,Nút giao La Sơn - Huế,Thừa Thiên Huế,Trung,16.4637,107.5909
+JNC_DN_01,Nút giao Túy Loan,Đà Nẵng,Trung,16.0102,108.1325
+JNC_QNA_01,Nút giao Tam Kỳ,Quảng Nam,Trung,15.5736,108.474
+JNC_QNG_01,Nút giao Quảng Ngãi,Quảng Ngãi,Trung,15.1214,108.8044
+JNC_BD_01,Nút giao Quy Nhơn,Bình Định,Trung,13.7829,109.2197
+JNC_PY_01,Nút giao Tuy Hòa,Phú Yên,Trung,13.0955,109.3209
+JNC_KH_01,Nút giao Nha Trang,Khánh Hòa,Trung,12.2388,109.1967
+JNC_NT_01,Nút giao Phan Rang,Ninh Thuận,Trung,11.5643,108.9886
+JNC_BT_01,Nút giao Phan Thiết,Bình Thuận,Trung,10.9289,108.1021
+JNC_LD_01,Nút giao Đà Lạt,Lâm Đồng,Trung,11.9404,108.4583
+JNC_DNI_01,Nút giao Dầu Giây,Đồng Nai,Nam,10.9428,107.1436
+JNC_BRVT_01,Nút giao Bà Rịa,Bà Rịa - Vũng Tàu,Nam,10.4956,107.1674
+JNC_BDG_01,Nút giao Thủ Dầu Một,Bình Dương,Nam,10.9804,106.6519
+JNC_HCM_01,Nút giao An Phú,TP. Hồ Chí Minh,Nam,10.7995,106.746
+JNC_HCM_02,Nút giao An Sương,TP. Hồ Chí Minh,Nam,10.8447,106.6134
+JNC_HCM_03,Nút giao Bình Chánh,TP. Hồ Chí Minh,Nam,10.6752,106.6001
+JNC_TN_02,Nút giao Tây Ninh,Tây Ninh,Nam,11.31,106.0983
+JNC_LA_01,Nút giao Tân An,Long An,Nam,10.533,106.405
+JNC_TG_01,Nút giao Mỹ Tho,Tiền Giang,Nam,10.36,106.36
+JNC_VL_01,Nút giao Vĩnh Long,Vĩnh Long,Nam,10.2537,105.9722
+JNC_CT_01,Nút giao Cần Thơ,Cần Thơ,Nam,10.0452,105.7469
+JNC_KG_01,Nút giao Rạch Giá,Kiên Giang,Nam,10.0125,105.0809
+JNC_CM_01,Nút giao Cà Mau,Cà Mau,Nam,9.1768,105.1524
