@@ -54,7 +54,7 @@
 
             <nav class="flex items-center gap-1 sm:gap-2 text-sm font-semibold whitespace-nowrap" aria-label="Tài khoản">
                 <a href="{{ route('login') }}" class="px-2.5 sm:px-3 py-2 rounded-lg hover:bg-white/10 transition">Đăng nhập</a>
-                <a href="{{ route('register') }}" class="px-3 sm:px-4 py-2 rounded-lg bg-accent text-slate-900 hover:opacity-90 transition">Đăng ký</a>
+                <x-button :href="route('register')" size="sm">Đăng ký</x-button>
             </nav>
         </div>
     </header>
@@ -70,12 +70,8 @@
                     Mua gói sạc trả trước theo kWh, tìm trạm gần nhất và lập lịch trình cho cả chuyến đi.
                 </p>
                 <div class="mt-8 flex flex-col sm:flex-row gap-3">
-                    <a href="{{ route('register') }}" class="px-6 py-3 rounded-lg bg-accent text-slate-900 text-center font-semibold hover:opacity-90 transition">
-                        Tạo tài khoản
-                    </a>
-                    <a href="#cach-hoat-dong" class="px-6 py-3 rounded-lg border border-white/40 text-center font-semibold hover:bg-white/10 transition">
-                        Xem cách hoạt động
-                    </a>
+                    <x-button :href="route('register')">Tạo tài khoản</x-button>
+                    <x-button href="#cach-hoat-dong" variant="secondary">Xem cách hoạt động</x-button>
                 </div>
             </div>
         </section>
