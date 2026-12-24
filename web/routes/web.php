@@ -22,3 +22,7 @@ Route::get('/admin', function () {
     return view('admin.index');
 })->name('admin.dashboard');
 
+// Trang xem thử component dùng chung, chỉ có khi chạy local
+if (app()->isLocal()) {
+    Route::view('/ui', 'ui')->name('ui');
+}
