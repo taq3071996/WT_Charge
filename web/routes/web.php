@@ -6,6 +6,7 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+require __DIR__.'/stations.php';
 Route::get('/login', function () {
     return view('auth.login');
 })->name('login');
