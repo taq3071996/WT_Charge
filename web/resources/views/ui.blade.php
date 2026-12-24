@@ -19,6 +19,13 @@
             '<x-button type="submit">Gửi form</x-button>',
             '<x-button disabled>Hết hàng</x-button>',
         ],
+        'Form' => [
+            '<x-input name="full_name" label="Họ tên" placeholder="Nguyễn Văn A" required />',
+            '<x-input name="battery" type="number" label="Mức pin hiện tại (%)" hint="Từ 0 đến 100" min="0" max="100" />',
+            '<x-input name="email" type="email" label="Email" value="an@example" error="Email không đúng định dạng." />',
+            '<x-input name="order_code" label="Mã đơn hàng" value="WT-1084" disabled />',
+            '<x-select name="power" label="Công suất" placeholder="Tất cả" :options="[\'60\' => \'60 kW\', \'120\' => \'120 kW\']" />',
+        ],
     ];
 @endphp
 <!DOCTYPE html>
