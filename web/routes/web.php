@@ -22,3 +22,5 @@ Route::get('/admin', function () {
     return view('admin.index');
 })->name('admin.dashboard');
 
+
+require __DIR__.'/internal.php';
