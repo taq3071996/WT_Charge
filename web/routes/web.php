@@ -7,3 +7,19 @@ Route::get('/', function () {
 });
 
 require __DIR__.'/stations.php';
+Route::get('/login', function () {
+    return view('auth.login');
+})->name('login');
+
+Route::get('/register', function () {
+    return view('auth.register');
+})->name('register');
+
+Route::get('/account', function () {
+    return view('account.index');
+})->name('account');
+
+Route::get('/admin', function () {
+    return view('admin.index');
+})->name('admin.dashboard');
+
