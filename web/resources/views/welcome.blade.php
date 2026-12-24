@@ -81,18 +81,18 @@
             <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-brand">Mọi thứ cho một chuyến đi</h2>
             <div class="mt-6 grid gap-4 md:grid-cols-3">
                 @foreach ($features as $feature)
-                    <article class="bg-white border border-slate-200 rounded-2xl p-6">
+                    <x-card>
                         <div class="flex items-center justify-between gap-3">
                             <span class="w-11 h-11 rounded-xl bg-blue-50 text-brand flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="{{ $feature['icon'] }}"/>
                                 </svg>
                             </span>
-                            <span class="px-2.5 py-1 rounded-full bg-orange-50 text-orange-800 text-xs font-semibold">Sắp ra mắt</span>
+                            <x-badge color="orange">Sắp ra mắt</x-badge>
                         </div>
                         <h3 class="mt-4 text-lg font-bold text-slate-900">{{ $feature['title'] }}</h3>
                         <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">{{ $feature['text'] }}</p>
-                    </article>
+                    </x-card>
                 @endforeach
             </div>
         </section>

@@ -26,6 +26,17 @@
             '<x-input name="order_code" label="Mã đơn hàng" value="WT-1084" disabled />',
             '<x-select name="power" label="Công suất" placeholder="Tất cả" :options="[\'60\' => \'60 kW\', \'120\' => \'120 kW\']" />',
         ],
+        'Thẻ' => [
+            '<x-card>Nội dung trong thẻ</x-card>',
+            '<x-card class="text-center">Nội dung căn giữa</x-card>',
+        ],
+        'Nhãn trạng thái' => [
+            '<x-badge color="green">Hoàn thành</x-badge>',
+            '<x-badge color="blue">Đang xử lý</x-badge>',
+            '<x-badge color="orange">Chờ thanh toán</x-badge>',
+            '<x-badge color="red">Đã hủy</x-badge>',
+            '<x-badge>Hết hạn</x-badge>',
+        ],
     ];
 @endphp
 <!DOCTYPE html>
