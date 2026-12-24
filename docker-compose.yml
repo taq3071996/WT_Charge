@@ -1,0 +1,25 @@
+# PostgreSQL cho môi trường phát triển. Chạy: docker compose up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: wtcharge-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: wtcharge
+      POSTGRES_USER: wtcharge
+      # Mật khẩu chỉ dùng trên máy cá nhân, không dùng khi triển khai thật.
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-wtcharge_local}
+    ports:
+      # Chỉ mở trên máy mình. Nếu cổng 5432 bị chiếm: đặt DB_PORT=5433.
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - wtcharge_pgdata:/var/lib/postgresql/data
+      - ./docker/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wtcharge -d wtcharge"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  wtcharge_pgdata:
