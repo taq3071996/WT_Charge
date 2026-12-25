@@ -197,4 +197,96 @@ class TripPlannerTest extends TestCase
         $response->assertStatus(422);
         $response->assertSee(route('trip-planner.history'));
     }
+
+    public function test_empty_vehicle_is_rejected(): void
+    {
+        $response = $this->get(
+            $this->resultUrl(['vehicle' => ''])
+        );
+
+        $response->assertStatus(422);
+        $response->assertViewIs('trip-planner-error');
+        $response->assertSee('Vui lòng chọn loại xe điện.');
+    }
+
+    public function test_start_exceeding_max_length_is_rejected(): void
+    {
+        $response = $this->get(
+            $this->resultUrl(['start' => str_repeat('A', 256)])
+        );
+
+        $response->assertStatus(422);
+        $response->assertViewIs('trip-planner-error');
+        $response->assertSee('Điểm xuất phát quá dài.');
+    }
+
+    public function test_destination_exceeding_max_length_is_rejected(): void
+    {
+        $response = $this->get(
+            $this->resultUrl(['destination' => str_repeat('A', 256)])
+        );
+
+        $response->assertStatus(422);
+        $response->assertViewIs('trip-planner-error');
+        $response->assertSee('Điểm đến quá dài.');
+    }
+
+    public function test_text_battery_is_rejected(): void
+    {
+        $response = $this->get(
+            $this->resultUrl(['battery' => 'abc'])
+        );
+
+        $response->assertStatus(422);
+        $response->assertViewIs('trip-planner-error');
+        $response->assertSee('Mức pin phải là số nguyên.');
+    }
+
+    public function test_all_empty_fields_are_rejected(): void
+    {
+        $response = $this->get(
+            $this->resultUrl([
+                'start' => '',
+                'destination' => '',
+                'vehicle' => '',
+                'battery' => '',
+            ])
+        );
+
+        $response->assertStatus(422);
+        $response->assertViewIs('trip-planner-error');
+        $response->assertSee('Vui lòng nhập điểm xuất phát.');
+        $response->assertSee('Vui lòng nhập điểm đến.');
+        $response->assertSee('Vui lòng chọn loại xe điện.');
+        $response->assertSee('Vui lòng nhập mức pin hiện tại.');
+    }
+
+    public function test_result_displays_updated_trip_information(): void
+    {
+        $response = $this->get(
+            $this->resultUrl([
+                'start' => 'Biên Hòa',
+                'destination' => 'Vũng Tàu',
+                'vehicle' => 'vf5',
+                'battery' => 65,
+            ])
+        );
+
+        $response->assertStatus(200);
+        $response->assertViewIs('trip-planner-result');
+        $response->assertSee('id="start" value="Biên Hòa"', false);
+        $response->assertSee('id="destination" value="Vũng Tàu"', false);
+        $response->assertSee('id="vehicle" value="VinFast VF 5"', false);
+        $response->assertSee('id="battery" type="number" value="65"', false);
+    }
+
+    public function test_result_displays_demo_data_warning(): void
+    {
+        $response = $this->get($this->resultUrl());
+
+        $response->assertStatus(200);
+        $response->assertSee('Dữ liệu kết quả minh họa theo thiết kế Figma.');
+        $response->assertSee('Bản đồ lộ trình minh họa');
+    }
 }
+
