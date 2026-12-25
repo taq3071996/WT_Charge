@@ -54,7 +54,7 @@
 
             <nav class="flex items-center gap-1 sm:gap-2 text-sm font-semibold whitespace-nowrap" aria-label="Tài khoản">
                 <a href="{{ route('login') }}" class="px-2.5 sm:px-3 py-2 rounded-lg hover:bg-white/10 transition">Đăng nhập</a>
-                <a href="{{ route('register') }}" class="px-3 sm:px-4 py-2 rounded-lg bg-accent text-slate-900 hover:opacity-90 transition">Đăng ký</a>
+                <x-button :href="route('register')" size="sm">Đăng ký</x-button>
             </nav>
         </div>
     </header>
@@ -70,12 +70,8 @@
                     Mua gói sạc trả trước theo kWh, tìm trạm gần nhất và lập lịch trình cho cả chuyến đi.
                 </p>
                 <div class="mt-8 flex flex-col sm:flex-row gap-3">
-                    <a href="{{ route('register') }}" class="px-6 py-3 rounded-lg bg-accent text-slate-900 text-center font-semibold hover:opacity-90 transition">
-                        Tạo tài khoản
-                    </a>
-                    <a href="#cach-hoat-dong" class="px-6 py-3 rounded-lg border border-white/40 text-center font-semibold hover:bg-white/10 transition">
-                        Xem cách hoạt động
-                    </a>
+                    <x-button :href="route('register')">Tạo tài khoản</x-button>
+                    <x-button href="#cach-hoat-dong" variant="secondary">Xem cách hoạt động</x-button>
                 </div>
             </div>
         </section>
@@ -85,18 +81,18 @@
             <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-brand">Mọi thứ cho một chuyến đi</h2>
             <div class="mt-6 grid gap-4 md:grid-cols-3">
                 @foreach ($features as $feature)
-                    <article class="bg-white border border-slate-200 rounded-2xl p-6">
+                    <x-card>
                         <div class="flex items-center justify-between gap-3">
                             <span class="w-11 h-11 rounded-xl bg-blue-50 text-brand flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="{{ $feature['icon'] }}"/>
                                 </svg>
                             </span>
-                            <span class="px-2.5 py-1 rounded-full bg-orange-50 text-orange-800 text-xs font-semibold">Sắp ra mắt</span>
+                            <x-badge color="orange">Sắp ra mắt</x-badge>
                         </div>
                         <h3 class="mt-4 text-lg font-bold text-slate-900">{{ $feature['title'] }}</h3>
                         <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">{{ $feature['text'] }}</p>
-                    </article>
+                    </x-card>
                 @endforeach
             </div>
         </section>
