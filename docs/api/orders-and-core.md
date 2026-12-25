@@ -42,7 +42,6 @@ Trả về 200:
 
 - Thời gian phải kèm múi giờ (`+07:00` hoặc `Z`). Thiếu múi giờ thì web hiểu là UTC.
 - kWh lấy tối đa 3 chữ số thập phân.
-- Giới hạn 120 lời gọi mỗi phút.
 - Hạn dùng của gói xét tại `started_at`, nên phiên báo muộn vẫn trừ đúng gói.
 - Hai phiên của cùng một khách chạy song song sẽ cùng nhận một `max_kwh`. Phần vượt vẫn được ghi lại, nhưng core nên chỉ cho mỗi khách một phiên tại một thời điểm.
 

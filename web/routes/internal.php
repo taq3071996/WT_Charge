@@ -14,7 +14,7 @@ use App\Http\Middleware\VerifyInternalKey;
 use Illuminate\Support\Facades\Route;
 
 // 1. API cho core. Bỏ nhóm "web" vì core không có phiên đăng nhập và không có mã CSRF.
-Route::prefix('api/internal')->withoutMiddleware('web')->middleware([ForceJson::class, 'throttle:120,1'])->group(function () {
+Route::prefix('api/internal')->withoutMiddleware('web')->middleware(ForceJson::class)->group(function () {
     Route::get('users/{id}/quota', [InternalController::class, 'quota'])
         ->whereNumber('id')->middleware(VerifyInternalKey::class.':quota');
     Route::post('charging-sessions', [InternalController::class, 'storeSession'])

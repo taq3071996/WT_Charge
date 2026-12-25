@@ -5,7 +5,6 @@ namespace App\Services\Order;
 use App\Models\ChargingSession;
 use App\Models\Order;
 use App\Models\Station;
-use App\Models\User;
 use App\Models\UserPackage;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -46,7 +45,12 @@ class QuotaService
     public function recordSession(array $data): ChargingSession
     {
         try {
-            return DB::transaction(fn () => $this->findSession($data) ?? $this->deduct($data));
+            return DB::transaction(function () use ($data) {
+                // Các phiên của cùng một khách phải trừ lần lượt.
+                RowLock::acquire('users', (int) $data['user_id']);
+
+                return $this->findSession($data) ?? $this->deduct($data);
+            });
         } catch (UniqueConstraintViolationException $e) {
             // Hai lời gọi cùng mã đến đúng một lúc: lời gọi thua đọc lại kết quả của lời gọi thắng.
             return $this->findSession($data) ?? throw $e;
@@ -66,14 +70,6 @@ class QuotaService
 
     private function deduct(array $data): ChargingSession
     {
-        // Khóa dòng khách hàng: các phiên của cùng một khách phải trừ lần lượt.
-        User::lockForUpdate()->findOrFail($data['user_id']);
-
-        // Trong lúc chờ khóa, một lời gọi khác có thể đã ghi xong phiên này.
-        if ($existing = $this->findSession($data)) {
-            return $existing;
-        }
-
         $timezone = config('app.timezone');
         $startedAt = CarbonImmutable::parse($data['started_at'])->setTimezone($timezone);
         $endedAt = CarbonImmutable::parse($data['ended_at'])->setTimezone($timezone);
