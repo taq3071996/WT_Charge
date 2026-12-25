@@ -1,0 +1,15 @@
+{
+  "name": "WT Charge",
+  "short_name": "WT Charge",
+  "description": "Quét QR trụ sạc, sạc xe và trừ kWh từ gói đã mua",
+  "lang": "vi",
+  "start_url": "./#/home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5fa",
+  "theme_color": "#0123a1",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
