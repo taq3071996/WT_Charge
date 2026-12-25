@@ -23,3 +23,7 @@ Route::get('/admin', function () {
 })->name('admin.dashboard');
 
 require __DIR__.'/trips.php';
+// Trang xem thử component dùng chung, chỉ có khi chạy local
+if (app()->isLocal()) {
+    Route::view('/ui', 'ui')->name('ui');
+}
