@@ -20,6 +20,11 @@ return new class extends Migration
 
     public function down(): void
     {
+        // SQLite không bỏ được cột còn index, nên bỏ index trước.
+        if (Schema::hasIndex('users', 'users_role_index')) {
+            Schema::table('users', fn (Blueprint $table) => $table->dropIndex('users_role_index'));
+        }
+
         foreach (['role', 'phone'] as $column) {
             if (Schema::hasColumn('users', $column)) {
                 Schema::table('users', fn (Blueprint $table) => $table->dropColumn($column));
