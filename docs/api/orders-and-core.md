@@ -49,7 +49,7 @@ Trả về 200:
 
 | API | Kết quả |
 | --- | --- |
-| `GET /api/packages` | Các gói đang bán. Lọc: `min_kwh`, `max_kwh`, `min_price`, `max_price`, `min_days`. Sắp xếp: `sort=price`, `-price`, `kwh`, `-kwh` |
+| `GET /api/packages` | Các gói đang bán. Từ khóa: `q` (không cần dấu). Lọc: `category`, `min_kwh`, `max_kwh`, `min_price`, `max_price`, `min_days`, `max_unit_price`. Sắp xếp: `sort=price`, `-price`, `kwh`, `-kwh`, `-validity_days` |
 | `GET /api/packages/{id}` | Một gói |
 | `GET /api/packages/suggest?kwh=20` | Gói nhỏ nhất đủ dùng, `null` nếu không gói nào đủ |
 
@@ -68,3 +68,18 @@ Trả về 200:
 Gọi từ JavaScript cần hai header: `Accept: application/json` và `X-CSRF-TOKEN: {{ csrf_token() }}`. Trong controller Blade, có thể gọi thẳng `OrderService` và `PaymentService` thay cho API.
 
 Giá luôn tính lại từ CSDL. Tài khoản `admin` không đặt hàng được, theo bảng phân quyền.
+
+## 4. Trang đặt hàng và VNPay
+
+| Trang | Việc |
+| --- | --- |
+| `/packages` | Tìm kiếm, lọc, sắp xếp gói |
+| `/checkout` | Lấy hàng từ `session('cart')`, dạng `[package_id => số lượng]`. Giỏ hàng của Tài chỉ cần lưu đúng dạng này |
+| `/checkout?package_id=1&quantity=2` | Mua ngay, không đụng tới giỏ hàng |
+| `/orders/{code}` | Kết quả đơn hàng, thanh toán lại, hủy đơn |
+| `/payments/vnpay/return` | Trình duyệt của khách quay về |
+| `/payments/vnpay/ipn` | Máy chủ VNPay báo kết quả, trả `RspCode` theo quy định của VNPay |
+
+Cấu hình trong `web/.env`: `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`. Trên máy cá nhân đặt `VNPAY_CONFIRM_ON_RETURN=true`, vì VNPay không gọi IPN tới localhost được. Khi triển khai có địa chỉ công khai thì đặt `false`.
+
+Giao dịch có trạng thái `refund_needed` là khách đã trả tiền nhưng đơn đã hủy hoặc đã trả trước đó. Quản trị viên cần xem và hoàn tiền.

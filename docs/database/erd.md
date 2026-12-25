@@ -11,6 +11,7 @@ erDiagram
     users ||--o{ trips : "lưu"
     orders ||--|{ order_items : "gồm"
     orders ||--o{ payments : "thanh toán"
+    categories |o--o{ packages : "nhóm"
     packages ||--o{ order_items : "được mua"
     packages ||--o{ user_packages : "loại gói"
     packages |o--o{ trips : "gợi ý"
@@ -34,8 +35,14 @@ erDiagram
         decimal battery_kwh
         decimal consumption_kwh_per_100km
     }
+    categories {
+        bigint id PK
+        string slug UK
+        string name
+    }
     packages {
         bigint id PK
+        bigint category_id FK
         string code UK
         decimal kwh
         bigint price "đồng"
@@ -65,8 +72,11 @@ erDiagram
         bigint id PK
         bigint order_id FK
         string transaction_ref UK
-        string status "pending, success, failed"
+        string method "test, vnpay"
+        string status "pending, success, failed, refund_needed"
         bigint amount "đồng"
+        string gateway_transaction_no
+        string gateway_response_code
     }
     user_packages {
         bigint id PK
@@ -145,4 +155,5 @@ erDiagram
 | `users.role` nhận `customer` hoặc `admin` | Quân | Đăng nhập và trang quản trị cần cùng giá trị |
 | Tên cột của 3 bảng bản đồ giống hệt CSV | Nhi, Sơn | Nạp thẳng, không phải đổi tên |
 | Cột của `trips`, `trip_stops` | Ánh, Sơn | Phải đủ chỗ cho kết quả lập lịch trình |
-| 3 gói mẫu: 40, 100, 250 kWh | Cả nhóm | Lấy theo wireframe của Tài, giá là giả định |
+| Thêm bảng `categories` | Quân, Tài | Thầy yêu cầu lọc theo danh mục, quản trị cần quản lý danh mục |
+| 6 gói mẫu: 40, 70, 100, 150, 250, 600 kWh | Cả nhóm | Ba gói 40, 100, 250 theo wireframe của Tài, giá là giả định |
