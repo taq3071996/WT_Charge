@@ -85,7 +85,7 @@
     <h1>Lập kế hoạch chuyến đi</h1>
     <p>Nhập thông tin để lên kế hoạch di chuyển bằng xe điện.</p>
 
-    <form id="trip-form">
+    <form id="trip-form" action="{{ route('trip-planner.result') }}" method="GET">
 
         <div>
             <label for="start">Điểm xuất phát</label>
