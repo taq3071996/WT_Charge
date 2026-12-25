@@ -6,6 +6,7 @@
  */
 
 use App\Http\Controllers\Order\ChargingSimulatorController;
+use App\Http\Controllers\Order\CheckoutController;
 use App\Http\Controllers\Order\InternalController;
 use App\Http\Controllers\Order\OrderController;
 use App\Http\Controllers\Order\PackageController;
@@ -48,3 +49,16 @@ Route::middleware('auth')->group(function () {
     Route::get('demo/charging', [ChargingSimulatorController::class, 'show'])->name('charging.simulate');
     Route::post('demo/charging', [ChargingSimulatorController::class, 'store'])->name('charging.simulate.store');
 });
+
+// 6. Đặt hàng và thanh toán.
+Route::middleware('auth')->group(function () {
+    Route::get('checkout', [CheckoutController::class, 'show'])->name('checkout.show');
+    Route::post('checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::get('orders/{order}', [CheckoutController::class, 'order'])->name('orders.show');
+    Route::post('orders/{order}/pay', [CheckoutController::class, 'pay'])->name('orders.pay');
+    Route::post('orders/{order}/cancel', [CheckoutController::class, 'cancel'])->name('orders.cancel');
+});
+
+// 7. VNPay gọi về. IPN do máy chủ VNPay gọi nên không có phiên đăng nhập; bảo vệ bằng chữ ký.
+Route::get('payments/vnpay/return', [CheckoutController::class, 'vnpayReturn'])->name('vnpay.return');
+Route::get('payments/vnpay/ipn', [CheckoutController::class, 'vnpayIpn'])->withoutMiddleware('web')->name('vnpay.ipn');
