@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lập kế hoạch chuyến đi - WT Charge</title>
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f7f5;
+        margin: 0;
+        padding: 40px 20px;
+        color: #1f2937;
+    }
+
+    h1 {
+        text-align: center;
+        color: #166534;
+        margin-bottom: 10px;
+    }
+
+    p {
+        text-align: center;
+        color: #6b7280;
+        margin-bottom: 30px;
+    }
+
+    form {
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 30px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    form div {
+        margin-bottom: 20px;
+    }
+
+    label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 15px;
+        background: white;
+    }
+
+    input:focus, select:focus {
+        outline: 2px solid #16a34a;
+        border-color: #16a34a;
+    }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        background: #16a34a;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #15803d;
+    }
+</style>
+</head>
+<body>
+
+    <h1>Lập kế hoạch chuyến đi</h1>
+    <p>Nhập thông tin để lên kế hoạch di chuyển bằng xe điện.</p>
+
+    <form id="trip-form">
+
+        <div>
+            <label for="start">Điểm xuất phát</label>
+            <input type="text" id="start" name="start"
+                   placeholder="Nhập điểm xuất phát" required>
+        </div>
+
+        <div>
+            <label for="destination">Điểm đến</label>
+            <input type="text" id="destination" name="destination"
+                   placeholder="Nhập điểm đến" required>
+        </div>
+
+        <div>
+            <label for="vehicle">Loại xe điện</label>
+            <select id="vehicle" name="vehicle" required>
+                <option value="">Chọn loại xe điện</option>
+                <option value="vf3">VinFast VF 3</option>
+                <option value="vf5">VinFast VF 5</option>
+                <option value="vf6">VinFast VF 6</option>
+                <option value="vf7">VinFast VF 7</option>
+                <option value="vf8">VinFast VF 8</option>
+                <option value="vf9">VinFast VF 9</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="battery">Mức pin hiện tại (%)</label>
+            <input type="number" id="battery" name="battery"
+                   min="0" max="100"
+                   placeholder="Nhập mức pin" required>
+        </div>
+
+        <button type="submit">Lập kế hoạch</button>
+
+    </form>
+
+</body>
+</html>
