@@ -40,7 +40,10 @@ Route::prefix('api')->middleware(ForceJson::class)->group(function () {
     });
 });
 
-// 4. Trang có nút "mô phỏng phiên sạc".
+// 4. Trang tìm kiếm và lọc gói, ai cũng xem được.
+Route::get('packages', [PackageController::class, 'page'])->name('packages.index');
+
+// 5. Trang có nút "mô phỏng phiên sạc".
 Route::middleware('auth')->group(function () {
     Route::get('demo/charging', [ChargingSimulatorController::class, 'show'])->name('charging.simulate');
     Route::post('demo/charging', [ChargingSimulatorController::class, 'store'])->name('charging.simulate.store');
