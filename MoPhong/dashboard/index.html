@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trụ sạc mô phỏng · WT Charge Core</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">⚡</span>
+    <div>
+      <h1>Trụ sạc mô phỏng</h1>
+      <p>WT Charge Core · môi trường thử nghiệm</p>
+    </div>
+  </div>
+  <div class="meta" id="meta"></div>
+  <button class="btn ghost" id="reset">Đặt lại dữ liệu</button>
+</header>
+
+<section class="summary" id="summary" aria-label="Tổng quan cổng sạc"></section>
+
+<main class="layout">
+  <section class="stations-pane">
+    <div class="filters">
+      <input id="q" type="search" placeholder="Tìm mã trạm, tên, tỉnh…" aria-label="Tìm trạm">
+      <select id="region" aria-label="Vùng">
+        <option value="">Mọi vùng</option>
+        <option>Bắc</option><option>Trung</option><option>Nam</option>
+      </select>
+      <select id="statusFilter" aria-label="Trạng thái">
+        <option value="">Mọi trạng thái</option>
+        <option value="free">Còn cổng trống</option>
+        <option value="active">Có phiên của App</option>
+        <option value="Faulted">Có cổng lỗi</option>
+        <option value="maintenance">Bảo trì</option>
+      </select>
+    </div>
+    <div class="legend">
+      <span><i class="dot s-Available"></i>Sẵn sàng</span>
+      <span><i class="dot s-Preparing"></i>Chuẩn bị</span>
+      <span><i class="dot s-Charging"></i>App đang sạc</span>
+      <span><i class="dot s-External"></i>Khách khác</span>
+      <span><i class="dot s-Finishing"></i>Xong, chờ rút</span>
+      <span><i class="dot s-Faulted"></i>Lỗi</span>
+      <span><i class="dot s-Unavailable"></i>Bảo trì</span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <aside class="side">
+    <section class="card" id="detail">
+      <h2>Chọn một cổng</h2>
+      <p class="muted">Bấm vào ô số cổng ở danh sách trạm để xem mã QR, cắm/rút súng hoặc giả lập lỗi.</p>
+    </section>
+
+    <section class="card">
+      <h2>Phiên sạc gần đây</h2>
+      <div class="table-wrap"><table class="sessions" id="sessions"></table></div>
+    </section>
+
+    <section class="card">
+      <h2>Tài khoản demo <small class="muted" id="accHint"></small></h2>
+      <ul class="accounts" id="accounts"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Nhật ký Core ⇄ Trụ ⇄ Web</h2>
+      <ol class="log" id="log"></ol>
+    </section>
+  </aside>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="vendor/qrcode.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
