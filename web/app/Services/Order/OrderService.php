@@ -63,13 +63,14 @@ class OrderService
             }
 
             return $order->load('items');
-        });
+        }, attempts: 5); // SQLite báo bận thì làm lại
     }
 
     public function cancel(Order $order): Order
     {
         return DB::transaction(function () use ($order) {
-            $order = Order::lockForUpdate()->findOrFail($order->id);
+            RowLock::acquire('orders', $order->id);
+            $order = Order::findOrFail($order->id);
 
             if ($order->status !== Order::PENDING) {
                 throw new OrderException('Chỉ hủy được đơn đang chờ thanh toán.');

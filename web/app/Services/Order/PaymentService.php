@@ -15,7 +15,8 @@ class PaymentService
     public function start(Order $order): Payment
     {
         return DB::transaction(function () use ($order) {
-            $order = Order::lockForUpdate()->findOrFail($order->id);
+            RowLock::acquire('orders', $order->id);
+            $order = Order::findOrFail($order->id);
 
             if ($order->status !== Order::PENDING) {
                 throw new OrderException('Đơn này không còn chờ thanh toán.');
@@ -40,7 +41,8 @@ class PaymentService
     public function confirm(Payment $payment, bool $success): Payment
     {
         return DB::transaction(function () use ($payment, $success) {
-            $order = Order::lockForUpdate()->findOrFail($payment->order_id);
+            RowLock::acquire('orders', $payment->order_id);
+            $order = Order::findOrFail($payment->order_id);
             $payment = Payment::findOrFail($payment->id);
 
             if ($payment->status !== Payment::PENDING) {
