@@ -5,7 +5,7 @@
 
 ## 1. Thiết kế CSDL
 
-Hệ thống dùng PostgreSQL 16, chia thành 5 nhóm bảng. Sơ đồ đầy đủ ở [erd.md](erd.md).
+Hệ thống dùng SQLite, chia thành 5 nhóm bảng. Sơ đồ đầy đủ ở [erd.md](erd.md).
 
 | Nhóm | Bảng |
 | --- | --- |
@@ -29,21 +29,21 @@ Tạo đơn (`pending`) → mở giao dịch thử nghiệm → xác nhận thà
 
 Cập nhật đơn và cộng kWh nằm trong cùng một transaction: hoặc xong cả hai, hoặc không có gì thay đổi. Xác nhận lặp không cộng hai lần nhờ hai lớp:
 
-- Chương trình khóa dòng đơn hàng (`SELECT ... FOR UPDATE`) rồi kiểm tra trạng thái giao dịch.
+- SQLite chỉ cho một transaction ghi tại một thời điểm. `RowLock` giữ quyền ghi trước khi đọc, nên lời gọi thứ hai phải chờ và thấy giao dịch đã xử lý.
 - CSDL có ràng buộc duy nhất trên `(order_item_id, unit_no)`.
 
 ## 3. Luồng trừ kWh
 
-1. Khóa dòng khách hàng, để các phiên của cùng một khách trừ lần lượt.
+1. Giữ quyền ghi (`RowLock`), để các phiên của cùng một khách trừ lần lượt.
 2. Nếu `session_code` đã có thì trả lại kết quả cũ.
 3. Lấy các gói còn hạn lúc bắt đầu sạc, gói sắp hết hạn đứng trước, rồi trừ dần.
 4. Phần vượt ghi vào `kwh_excess` để quản trị viên xem.
 
-Số kWh không bao giờ âm, và ràng buộc `CHECK` của PostgreSQL chặn thêm một lớp. Luôn đúng: `kwh = kwh_deducted + kwh_excess`.
+Số kWh không bao giờ âm, và trigger của SQLite chặn thêm một lớp. Luôn đúng: `kwh = kwh_deducted + kwh_excess`.
 
 ## 4. Kiểm thử
 
-Chạy trên PostgreSQL 16. Kết quả: 23 test của phần này đều đạt.
+Chạy trên SQLite. Kết quả: 24 test của phần này đều đạt.
 
 | Tiêu chí | Cách kiểm tra | Kết quả |
 | --- | --- | --- |
