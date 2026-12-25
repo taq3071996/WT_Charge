@@ -6,6 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kết quả chuyến đi - WT Charge</title>
 
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+    >
+
     <style>
         * {
             box-sizing: border-box;
@@ -53,11 +60,12 @@
             border-radius: 8px;
             margin-bottom: 20px;
             font-size: 14px;
+            line-height: 1.5;
         }
 
         .top-layout {
             display: grid;
-            grid-template-columns: 320px 1fr;
+            grid-template-columns: 320px minmax(0, 1fr);
             gap: 20px;
         }
 
@@ -124,17 +132,70 @@
         }
 
         .map {
-            background: #e7efe7;
+            background: white;
+            border: 1px solid #e5e7eb;
             border-radius: 12px;
             padding: 15px;
             margin-bottom: 20px;
-            display: flex;
-            align-items: center;
+            min-width: 0;
         }
 
-        .map svg {
+        #trip-map {
             width: 100%;
-            height: auto;
+            height: 350px;
+            border-radius: 8px;
+            background: #e7efe7;
+            z-index: 0;
+        }
+
+        .map-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 12px;
+            font-size: 13px;
+            color: #374151;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+        }
+
+        .legend-start {
+            background: #166534;
+        }
+
+        .legend-station {
+            background: #f59e0b;
+        }
+
+        .legend-destination {
+            background: #dc2626;
+        }
+
+        .map-note {
+            font-size: 12px;
+            color: #6b7280;
+            margin: 10px 0 0;
+            line-height: 1.5;
+        }
+
+        .map-error {
+            font-size: 13px;
+            color: #b91c1c;
+            margin-top: 10px;
+        }
+
+        .map-error:empty {
+            display: none;
         }
 
         .summary {
@@ -220,6 +281,10 @@
                 flex-direction: column;
                 align-items: flex-start;
             }
+
+            #trip-map {
+                height: 300px;
+            }
         }
     </style>
 </head>
@@ -233,8 +298,10 @@
     <h1>Lập kế hoạch chuyến đi</h1>
 
     <div class="demo-note">
-        Dữ liệu minh họa theo thiết kế Figma.
-        Chưa kết nối thuật toán tính toán lộ trình thực tế.
+        Dữ liệu kết quả minh họa theo thiết kế Figma.
+        Bản đồ đang hiển thị tuyến mẫu TP Hồ Chí Minh – Đà Lạt,
+        chưa thay đổi theo thông tin nhập và chưa kết nối
+        thuật toán tính toán lộ trình.
     </div>
 
     <div class="top-layout">
@@ -264,44 +331,40 @@
 
         <div class="map">
 
-            <svg viewBox="0 0 600 350"
-                 role="img"
-                 aria-label="Sơ đồ lộ trình minh họa">
+            <h2>Bản đồ lộ trình minh họa</h2>
 
-                <polyline
-                    points="50,300 130,250 130,200 310,200 390,100 540,30"
-                    fill="none"
-                    stroke="#166534"
-                    stroke-width="4"
-                    stroke-linejoin="round"
-                />
+            <div id="trip-map"
+                 aria-label="Bản đồ lộ trình chuyến đi minh họa">
+            </div>
 
-                <circle cx="50" cy="300" r="7" fill="#166534"/>
-                <circle cx="130" cy="200" r="7" fill="#f59e0b"/>
-                <circle cx="390" cy="100" r="7" fill="#f59e0b"/>
-                <circle cx="540" cy="30" r="7" fill="#dc2626"/>
+            <div class="map-legend">
 
-                <g font-size="13" fill="#374151">
-                    <text x="55" y="320">TP Hồ Chí Minh</text>
-                    <text x="105" y="185">Trạm sạc 1</text>
-                    <text x="400" y="120">Trạm sạc 2</text>
-                    <text x="510" y="18">Đà Lạt</text>
-                </g>
+                <div class="legend-item">
+                    <span class="legend-dot legend-start"></span>
+                    Điểm xuất phát
+                </div>
 
-                <rect x="445" y="255" width="145" height="85"
-                      rx="6" fill="white"/>
+                <div class="legend-item">
+                    <span class="legend-dot legend-station"></span>
+                    Trạm sạc
+                </div>
 
-                <circle cx="460" cy="272" r="4" fill="#166534"/>
-                <circle cx="460" cy="295" r="4" fill="#f59e0b"/>
-                <circle cx="460" cy="318" r="4" fill="#dc2626"/>
+                <div class="legend-item">
+                    <span class="legend-dot legend-destination"></span>
+                    Điểm đến
+                </div>
 
-                <g font-size="12" fill="#374151">
-                    <text x="470" y="276">Điểm xuất phát</text>
-                    <text x="470" y="299">Trạm sạc</text>
-                    <text x="470" y="322">Điểm đến</text>
-                </g>
+            </div>
 
-            </svg>
+            <p class="map-note">
+                Đường nét đứt và vị trí trạm sạc chỉ là dữ liệu
+                minh họa, không phải tuyến đường được tính toán
+                hoặc vị trí trạm sạc đã xác minh.
+            </p>
+
+            <p id="map-error"
+               class="map-error"
+               role="alert"></p>
 
         </div>
 
@@ -391,6 +454,125 @@
     </div>
 
 </main>
+
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const mapError = document.getElementById('map-error');
+
+        if (typeof L === 'undefined') {
+            mapError.textContent =
+                'Không thể tải bản đồ. Vui lòng kiểm tra kết nối Internet.';
+            return;
+        }
+
+        // Dữ liệu minh họa tạm thời.
+        // Sẽ thay bằng dữ liệu trả về từ thuật toán của Sơn.
+
+        const demoRoute = [
+            {
+                name: 'TP Hồ Chí Minh',
+                lat: 10.8231,
+                lng: 106.6297,
+                type: 'start',
+                description: 'Điểm xuất phát minh họa'
+            },
+            {
+                name: 'Trạm sạc 1',
+                lat: 10.9574,
+                lng: 107.2260,
+                type: 'station',
+                description: 'Trạm giả định · 60 kW · Sạc 15 kWh'
+            },
+            {
+                name: 'Trạm sạc 2',
+                lat: 11.5475,
+                lng: 107.8078,
+                type: 'station',
+                description: 'Trạm giả định · 60 kW · Sạc 10 kWh'
+            },
+            {
+                name: 'Đà Lạt',
+                lat: 11.9404,
+                lng: 108.4583,
+                type: 'destination',
+                description: 'Điểm đến minh họa'
+            }
+        ];
+
+        const map = L.map('trip-map').setView(
+            [11.4, 107.5],
+            8
+        );
+
+        const tileLayer = L.tileLayer(
+            'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }
+        ).addTo(map);
+
+        tileLayer.on('tileerror', function () {
+            mapError.textContent =
+                'Một số ô bản đồ chưa tải được. Vui lòng kiểm tra Internet.';
+        });
+
+        const colors = {
+            start: '#166534',
+            station: '#f59e0b',
+            destination: '#dc2626'
+        };
+
+        const routeCoordinates = demoRoute.map(function (point) {
+            return [point.lat, point.lng];
+        });
+
+        const routeLine = L.polyline(routeCoordinates, {
+            color: '#166534',
+            weight: 4,
+            opacity: 0.85,
+            dashArray: '8, 7'
+        }).addTo(map);
+
+        demoRoute.forEach(function (point) {
+
+            const popup = document.createElement('div');
+
+            const title = document.createElement('strong');
+            title.textContent = point.name;
+
+            const description = document.createElement('p');
+            description.textContent = point.description;
+
+            popup.appendChild(title);
+            popup.appendChild(description);
+
+            L.circleMarker([point.lat, point.lng], {
+                radius: 9,
+                color: '#ffffff',
+                weight: 2,
+                fillColor: colors[point.type],
+                fillOpacity: 1
+            })
+            .bindPopup(popup)
+            .addTo(map);
+
+        });
+
+        map.fitBounds(routeLine.getBounds(), {
+            padding: [30, 30],
+            maxZoom: 12
+        });
+
+    });
+</script>
 
 </body>
 </html>
