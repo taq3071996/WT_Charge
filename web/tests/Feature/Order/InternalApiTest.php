@@ -4,6 +4,8 @@ namespace Tests\Feature\Order;
 
 use App\Models\ChargingSession;
 use App\Models\UserPackage;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 
 class InternalApiTest extends OrderTestCase
 {
@@ -104,5 +106,13 @@ class InternalApiTest extends OrderTestCase
         $this->postSession()->assertOk();
         $other = $this->newUser('khac@wtcharge.test');
         $this->postSession(['user_id' => $other->id])->assertStatus(422);
+    }
+
+    public function test_database_refuses_negative_balance(): void
+    {
+        $this->buy('START40');
+
+        $this->expectException(QueryException::class);
+        DB::table('user_packages')->update(['kwh_remaining' => -1]);
     }
 }

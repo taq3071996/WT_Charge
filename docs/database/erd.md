@@ -1,6 +1,6 @@
 # ERD - CSDL WT Charge
 
-Người phụ trách: Nguyễn Thị Xuân Mai. Trạng thái: **chờ cả nhóm duyệt**. CSDL: PostgreSQL 16.
+Người phụ trách: Nguyễn Thị Xuân Mai. Trạng thái: **chờ cả nhóm duyệt**. CSDL: SQLite.
 
 ```mermaid
 erDiagram
