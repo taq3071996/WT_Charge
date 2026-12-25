@@ -13,6 +13,9 @@ class Payment extends Model
 
     public const FAILED = 'failed';
 
+    // Đã trả tiền nhưng đơn không còn chờ thanh toán, cần hoàn lại.
+    public const REFUND_NEEDED = 'refund_needed';
+
     protected $guarded = ['id'];
 
     protected function casts(): array
