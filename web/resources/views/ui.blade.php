@@ -4,10 +4,10 @@
 --}}
 @php
     $colors = [
-        ['name' => 'brand', 'hex' => '#0123a1', 'class' => 'bg-brand', 'use' => 'Header, tiêu đề, liên kết'],
-        ['name' => 'accent', 'hex' => '#ff8b26', 'class' => 'bg-accent', 'use' => 'Nút chính'],
-        ['name' => 'surface', 'hex' => '#f5f7fa', 'class' => 'bg-surface', 'use' => 'Nền trang'],
-    ];
+    ['name' => 'brand', 'hex' => '#166534', 'class' => 'bg-brand', 'use' => 'Header, tiêu đề, liên kết'],
+    ['name' => 'accent', 'hex' => '#16a34a', 'class' => 'bg-accent', 'use' => 'Nút chính'],
+    ['name' => 'surface', 'hex' => '#f4f7f5', 'class' => 'bg-surface', 'use' => 'Nền trang'],
+];
 
     $sections = [
         'Nút' => [
