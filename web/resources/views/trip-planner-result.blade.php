@@ -142,7 +142,7 @@
 
         #trip-map {
             width: 100%;
-            height: 350px;
+            height: 450px;
             border-radius: 8px;
             background: #e7efe7;
             z-index: 0;
@@ -567,7 +567,7 @@
         });
 
         map.fitBounds(routeLine.getBounds(), {
-            padding: [30, 30],
+            padding: [20, 20],
             maxZoom: 12
         });
 

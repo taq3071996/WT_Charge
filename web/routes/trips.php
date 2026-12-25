@@ -41,6 +41,27 @@ Route::get('/trip-planner/result', function (Request $request) {
         'battery.min' => 'Mức pin không được nhỏ hơn 0%.',
         'battery.max' => 'Mức pin không được vượt quá 100%.',
     ]);
+    $validator->after(function ($validator) use ($input) {
+        if ($validator->errors()->has('start') ||
+            $validator->errors()->has('destination')) {
+            return;
+        }
+
+        $normalize = function ($value) {
+            return mb_strtolower(
+                preg_replace('/\s+/u', ' ', trim($value)),
+                'UTF-8'
+            );
+        };
+
+        if ($normalize($input['start']) ===
+            $normalize($input['destination'])) {
+            $validator->errors()->add(
+                'destination',
+                'Điểm đến phải khác điểm xuất phát.'
+            );
+        }
+    });
 
     if ($validator->fails()) {
 

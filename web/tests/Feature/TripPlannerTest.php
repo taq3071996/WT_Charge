@@ -288,5 +288,32 @@ class TripPlannerTest extends TestCase
         $response->assertSee('Dữ liệu kết quả minh họa theo thiết kế Figma.');
         $response->assertSee('Bản đồ lộ trình minh họa');
     }
+    public function test_same_location_with_different_case_is_rejected(): void
+    {
+        $response = $this->get(
+            $this->resultUrl([
+                'start' => 'Biên Hòa',
+                'destination' => 'Biên hòa',
+            ])
+        );
+
+        $response->assertStatus(422);
+        $response->assertViewIs('trip-planner-error');
+        $response->assertSee('Điểm đến phải khác điểm xuất phát.');
+    }
+
+    public function test_same_location_with_extra_spaces_is_rejected(): void
+    {
+        $response = $this->get(
+            $this->resultUrl([
+                'start' => 'Biên Hòa',
+                'destination' => 'Biên  Hòa',
+            ])
+        );
+
+        $response->assertStatus(422);
+        $response->assertViewIs('trip-planner-error');
+        $response->assertSee('Điểm đến phải khác điểm xuất phát.');
+    }
 }
 
