@@ -53,9 +53,16 @@ return new class extends Migration
             $table->unique(['charging_session_id', 'user_package_id']);
         });
 
-        if (DB::getDriverName() === 'pgsql') {
-            DB::statement('ALTER TABLE user_packages ADD CONSTRAINT user_packages_kwh_check CHECK (kwh_remaining >= 0 AND kwh_remaining <= kwh_total)');
-            DB::statement('ALTER TABLE charging_sessions ADD CONSTRAINT charging_sessions_kwh_check CHECK (kwh >= 0 AND kwh_deducted >= 0 AND kwh_excess >= 0 AND kwh = kwh_deducted + kwh_excess)');
+        // Lớp chặn ở CSDL: nếu code có lỗi, SQLite vẫn từ chối số kWh âm hoặc lớn hơn lúc mua.
+        // SQLite không thêm được CHECK vào bảng đã có, nên dùng trigger.
+        if (DB::getDriverName() === 'sqlite') {
+            foreach (['INSERT', 'UPDATE'] as $event) {
+                DB::unprepared("
+                    CREATE TRIGGER user_packages_kwh_check_$event BEFORE $event ON user_packages
+                    WHEN NEW.kwh_remaining < 0 OR NEW.kwh_remaining > NEW.kwh_total
+                    BEGIN SELECT RAISE(ABORT, 'kwh_remaining must be between 0 and kwh_total'); END
+                ");
+            }
         }
     }
 
