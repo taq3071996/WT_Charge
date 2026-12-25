@@ -383,9 +383,10 @@
             Lưu chuyến đi
         </button>
 
-        <button type="button" disabled>
+        <a href="{{ route('trip-planner.history') }}"
+           class="btn btn-outline">
             Xem lại chuyến đi
-        </button>
+        </a>
 
     </div>
 

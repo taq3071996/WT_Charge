@@ -113,6 +113,16 @@
             width: 100%;
         }
 
+        .btn-outline {
+            background: white;
+            color: #166534;
+            border: 1px solid #166534;
+        }
+
+        .btn-outline:hover {
+            background: #dcfce7;
+        }
+
         .map {
             background: #e5e7eb;
             border-radius: 12px;
@@ -364,9 +374,10 @@
             Lưu chuyến đi
         </button>
 
-        <button type="button" disabled>
+        <a href="{{ route('trip-planner.history') }}"
+           class="btn btn-outline">
             Xem lại chuyến đi
-        </button>
+        </a>
 
     </div>
 

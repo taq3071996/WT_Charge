@@ -59,3 +59,7 @@ Route::get('/trip-planner/result', function (Request $request) {
     return view('trip-planner-result');
 
 })->name('trip-planner.result');
+
+Route::get('/trip-planner/history', function () {
+    return view('trip-planner-history');
+})->name('trip-planner.history');
