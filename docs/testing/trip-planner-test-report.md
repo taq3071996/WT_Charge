@@ -8,7 +8,7 @@
 - Người kiểm thử: Vũ Thị Ngọc Ánh
 - Ngày kiểm thử: 25–26/12/2026
 - Branch: feat/trip-planner-anh
-- Commit kiểm thử mới nhất: 8c16ff5
+- Commit kiểm thử mới nhất: 1543bbc
 - Môi trường: Localhost, Laravel, Windows
 - Kiểm thử responsive: iPhone 16 (393 x 852 px), DevTools
 
@@ -20,12 +20,12 @@ Lệnh thực hiện:
 
 | Nội dung | Kết quả |
 |---|---:|
-| Trip Planner Feature Tests | 30/30 |
+| Trip Planner Feature Tests | 33/33 |
 | Example Tests | 2/2 |
-| Tổng số test thành công | 32/32 |
-| Assertions | 165 |
+| Tổng số test thành công | 35/35 |
+| Assertions | 182 |
 | Test thất bại | 0 |
-| Thời gian thực hiện | 1.92 giây |
+| Thời gian thực hiện | 1.63 giây |
 
 ### 2.1. Tiến độ kiểm thử
 
@@ -35,6 +35,8 @@ Lệnh thực hiện:
 | Đồng bộ giới hạn địa điểm với database | 29/29 | 83 |
 | Mở rộng danh sách xe điện | 32/32 | 165 |
 | Việt hóa thông báo validation | 32/32 | 165 |
+| Khôi phục giao diện dùng chung | 32/32 | 165 |
+| Cải tiến lịch sử chuyến đi | 35/35 | 182 |
 
 ### 2.2. Phạm vi kiểm thử bổ sung
 
@@ -44,8 +46,11 @@ Lệnh thực hiện:
 - Trang kết quả hiển thị đúng tên của 23 mẫu xe.
 - Form hiển thị đủ 8 nhóm hãng xe.
 - Trang báo lỗi hiển thị đúng tên Geely EX5.
-- Các test cũ vẫn hoạt động sau khi mở rộng danh sách xe
-  và Việt hóa thông báo validation.
+- Hiển thị chuyến đi minh họa.
+- Hiển thị trạng thái lịch sử trống.
+- Hiển thị nhiều chuyến đi.
+- Hiển thị trạng thái chuyến đi không khả thi và lý do.
+- Các test cũ vẫn hoạt động sau khi cải tiến chức năng.
 
 ## 3. Kết quả kiểm thử thủ công
 
@@ -105,15 +110,36 @@ Kết quả: 8/8 trường hợp kiểm thử thành công.
 Kết quả: 9/9 trường hợp kiểm thử thành công
 theo xác nhận của người kiểm thử.
 
-### 3.4. Lưu ý về phạm vi kiểm thử
+### 3.4. Kiểm thử điều hướng lịch sử chuyến đi
+
+- Ngày kiểm thử: 26/12/2026.
+- Phiên bản: 1543bbc.
+
+| ID | Nội dung kiểm thử | Kết quả thực tế | Trạng thái |
+|---|---|---|---|
+| TC29 | Nhấn Xem chi tiết minh họa | Mở trang kết quả | PASS |
+| TC30 | Nhấn Lập kế hoạch chuyến đi mới | Mở form nhập thông tin | PASS |
+| TC31 | Nhấn Quay lại lập kế hoạch chuyến đi | Quay về form nhập thông tin | PASS |
+| TC32 | Kiểm tra nút Xóa chuyến đi | Nút bị vô hiệu hóa đúng thiết kế | PASS |
+
+Kết quả: 4/4 trường hợp kiểm thử thành công
+theo xác nhận của người kiểm thử.
+
+### 3.5. Lưu ý về phạm vi kiểm thử
 
 - Kết quả PASS chỉ áp dụng cho phạm vi đã kiểm tra.
 - Kiểm thử mobile được thực hiện bằng chế độ mô phỏng,
   chưa kiểm thử trên thiết bị thật.
+- Kiểm thử responsive sau lần cải tiến lịch sử mới nhất
+  cần được thực hiện lại.
 - Kiểm thử JavaScript validation được thực hiện thủ công
   trên trình duyệt.
 - Bản đồ vẫn sử dụng tuyến minh họa TP Hồ Chí Minh – Đà Lạt.
 - Chưa xác nhận độ chính xác của tuyến đường thực tế.
+- Dữ liệu lịch sử hiện tại là dữ liệu minh họa.
+- Dữ liệu nhiều chuyến đi và lịch sử trống được kiểm tra
+  bằng dữ liệu truyền trực tiếp vào view trong test.
+- Chưa kiểm thử thao tác lưu và xóa dữ liệu thật trên SQLite.
 
 ## 4. Lỗi phát hiện và khắc phục
 
@@ -144,6 +170,15 @@ theo xác nhận của người kiểm thử.
 - Kết quả kiểm thử lại: PASS.
 - Trạng thái: FIXED.
 
+### BUG-03: Nguồn bản đồ thay thế không hiển thị
+
+- Thử nghiệm nguồn bản đồ CARTO Voyager.
+- Kết quả: Bản đồ nền không tải đúng với cấu hình hiện tại.
+- Giải pháp: Khôi phục nguồn OpenStreetMap ban đầu.
+- Kiểm thử tự động sau khi khôi phục: 32/32 PASS.
+- Trạng thái: ROLLED BACK.
+- Vấn đề lựa chọn nguồn bản đồ phù hợp vẫn cần rà soát.
+
 ## 5. Các cải tiến đã thực hiện
 
 ### 5.1. Đồng bộ giới hạn dữ liệu
@@ -166,7 +201,7 @@ theo xác nhận của người kiểm thử.
 | Geely | 2 |
 | Tổng cộng | 23 |
 
-- Tạo file cấu hình dùng chung: web/config/trip_vehicles.php.
+- Tạo file cấu hình: web/config/trip_vehicles.php.
 - Phân nhóm lựa chọn xe theo hãng.
 - Đồng bộ form, backend, trang kết quả và trang báo lỗi.
 - Giữ nguyên mã của các mẫu VinFast trước đó.
@@ -195,6 +230,34 @@ theo xác nhận của người kiểm thử.
 - Kiểm tra trang báo lỗi và lịch sử.
 - Kết quả: 9/9 PASS trên môi trường mô phỏng.
 
+### 5.5. Khôi phục giao diện dùng chung
+
+- Khôi phục web/tailwind.config.js theo origin/main.
+- Khôi phục web/resources/views/ui.blade.php theo origin/main.
+- Giữ nguyên giao diện riêng của Trip Planner.
+- Tôn trọng phạm vi phân công giao diện dùng chung của nhóm.
+- Kiểm tra diff xác nhận hai file giống origin/main
+  tại thời điểm khôi phục.
+- Kiểm thử tự động: 32/32 PASS.
+- Commit: 3f0402e.
+
+### 5.6. Cải tiến lịch sử chuyến đi
+
+- Chuyển dữ liệu minh họa từ Blade sang route.
+- Sử dụng @forelse để hiển thị danh sách chuyến đi.
+- Hỗ trợ trạng thái lịch sử trống.
+- Phân biệt chuyến đi khả thi và không khả thi.
+- Hỗ trợ hiển thị lý do không khả thi.
+- Xử lý các trường thông tin chưa có dữ liệu.
+- Cải tiến CSS responsive riêng cho trang lịch sử.
+- Giữ cảnh báo dữ liệu minh họa.
+- Giữ nút xóa ở trạng thái vô hiệu hóa.
+- Bổ sung ba bài kiểm thử tự động.
+- Kiểm thử tự động: 35/35 PASS, 182 assertions.
+- Kiểm thử điều hướng thủ công: 4/4 PASS.
+- Commit: 1543bbc.
+- Chưa kết nối database thực tế.
+
 ## 6. Theo dõi các vấn đề và tiến độ xử lý
 
 | ID | Nội dung | Trạng thái |
@@ -210,15 +273,21 @@ theo xác nhận của người kiểm thử.
 | P09 | Chưa tích hợp thông số pin và mức tiêu thụ của từng mẫu xe | Pending integration |
 | P10 | Chưa xác nhận chuẩn sạc tương thích giữa xe và trạm | Pending integration |
 | P11 | Kiểm thử lại responsive sau khi mở rộng hãng xe | COMPLETED |
+| P12 | Khôi phục bộ màu dùng chung theo phân công | RESOLVED |
+| P13 | Giao diện lịch sử chỉ hiển thị một chuyến đi cố định | RESOLVED |
+| P14 | Kết nối lịch sử chuyến đi với tài khoản đăng nhập | Pending integration |
+| P15 | Kiểm thử lại responsive sau khi cải tiến lịch sử | Pending retest |
 
 ## 7. Tổng hợp kết quả kiểm thử mới nhất
 
 | Hạng mục | Kết quả |
 |---|---:|
-| Kiểm thử tự động | 32/32 PASS |
-| Assertions | 165 |
+| Kiểm thử tự động | 35/35 PASS |
+| Assertions | 182 |
+| Test thất bại | 0 |
 | Kiểm thử validation tiếng Việt | 8/8 PASS |
-| Kiểm thử lại responsive | 9/9 PASS |
+| Kiểm thử lại responsive trước cải tiến lịch sử | 9/9 PASS |
+| Kiểm thử điều hướng lịch sử | 4/4 PASS |
 | Số hãng xe hỗ trợ lựa chọn | 8 |
 | Số mẫu xe hỗ trợ lựa chọn | 23 |
 
@@ -229,12 +298,14 @@ theo xác nhận của người kiểm thử.
 - Phát hiện và khắc phục lỗi so sánh địa điểm.
 - Đồng bộ giới hạn dữ liệu địa điểm với schema database.
 - Mở rộng hỗ trợ lựa chọn 8 hãng và 23 mẫu xe điện.
-- Hoàn thành Việt hóa thông báo validation trong phạm vi
-  các trường hợp đã kiểm tra.
-- Hoàn thành kiểm thử lại responsive trên môi trường mô phỏng.
-- Toàn bộ 32 test tự động đều thành công,
-  với 165 assertions và không có test thất bại.
+- Hoàn thành Việt hóa thông báo validation.
+- Khôi phục giao diện dùng chung theo phân công của nhóm.
+- Chuẩn bị giao diện lịch sử hỗ trợ nhiều chuyến đi,
+  trạng thái trống và trạng thái không khả thi.
+- Toàn bộ 35 test tự động đều thành công,
+  với 182 assertions và không có test thất bại.
 - Chưa xác nhận độ chính xác của thuật toán, bản đồ,
   trạm sạc và dữ liệu lịch sử thực tế.
-- Cần thực hiện kiểm thử tích hợp sau khi các thành viên
+- Cần kiểm thử lại responsive cho giao diện lịch sử mới.
+- Cần kiểm thử tích hợp sau khi các thành viên
   hoàn thành những chức năng liên quan.
