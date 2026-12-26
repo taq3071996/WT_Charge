@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -120,13 +121,67 @@
         <div>
             <label for="battery">Mức pin hiện tại (%)</label>
             <input type="number" id="battery" name="battery"
-                   min="0" max="100"
+                   min="0" max="100" step="1"
                    placeholder="Nhập mức pin" required>
         </div>
 
         <button type="submit">Lập kế hoạch</button>
 
     </form>
+
+    <script>
+        const form = document.getElementById('trip-form');
+
+        const requiredMessages = {
+            start: 'Vui lòng nhập điểm xuất phát.',
+            destination: 'Vui lòng nhập điểm đến.',
+            vehicle: 'Vui lòng chọn mẫu xe điện.',
+            battery: 'Vui lòng nhập mức pin hiện tại.'
+        };
+
+        function validateField(field) {
+            field.setCustomValidity('');
+
+            if (field.validity.badInput) {
+                field.setCustomValidity(
+                    'Vui lòng nhập mức pin hợp lệ.'
+                );
+            } else if (field.validity.valueMissing) {
+                field.setCustomValidity(
+                    requiredMessages[field.id] || 'Vui lòng nhập thông tin.'
+                );
+            } else if (
+                field.validity.rangeUnderflow ||
+                field.validity.rangeOverflow
+            ) {
+                field.setCustomValidity(
+                    'Mức pin phải nằm trong khoảng từ 0 đến 100%.'
+                );
+            } else if (field.validity.stepMismatch) {
+                field.setCustomValidity(
+                    'Vui lòng nhập mức pin là số nguyên.'
+                );
+            } else if (field.validity.tooLong) {
+                field.setCustomValidity(
+                    'Địa điểm không được vượt quá 150 ký tự.'
+                );
+            }
+        }
+
+        form.querySelectorAll('input, select').forEach(function (field) {
+            field.addEventListener('invalid', function () {
+                validateField(field);
+            });
+
+            field.addEventListener('input', function () {
+                field.setCustomValidity('');
+            });
+
+            field.addEventListener('change', function () {
+                field.setCustomValidity('');
+            });
+        });
+    </script>
 
 </body>
 </html>
