@@ -9,6 +9,18 @@
     full: dùng thay cho content khi trang cần nền tràn hết chiều ngang, ví dụ trang chủ.
     Thông báo sau khi chuyển trang: redirect(...)->with('ok', '...') hoặc ->with('error', '...').
 --}}
+@php
+    // Liên kết chỉ hiện khi trang đã có, nên phần nào chưa merge thì không gây lỗi 404.
+    $links = collect([
+        ['label' => 'Gói sạc', 'route' => 'packages.index', 'group' => 'packages.*'],
+        ['label' => 'Bản đồ trạm', 'route' => 'stations.index', 'group' => 'stations.*'],
+        ['label' => 'Lịch trình', 'route' => 'trip-planner', 'group' => 'trip-planner*'],
+    ])->filter(fn ($link) => Route::has($link['route']))->map(fn ($link) => [
+        'label' => $link['label'],
+        'url' => route($link['route']),
+        'active' => request()->routeIs($link['group']),
+    ]);
+@endphp
 <!DOCTYPE html>
 <html lang="vi" class="scroll-smooth">
 <head>
@@ -32,14 +44,45 @@
                 <span class="text-lg sm:text-xl font-bold tracking-tight whitespace-nowrap">WT Charge</span>
             </a>
 
-            <nav class="flex items-center gap-1 sm:gap-2 text-sm font-semibold whitespace-nowrap" aria-label="Tài khoản">
+            {{-- Menu trên máy tính --}}
+            <nav class="hidden md:flex flex-1 items-center gap-1 pl-4 text-sm font-medium whitespace-nowrap" aria-label="Menu chính">
+                @foreach ($links as $link)
+                    <a href="{{ $link['url'] }}" @if ($link['active']) aria-current="page" @endif
+                        class="px-3 py-2 rounded-lg hover:bg-white/10 transition {{ $link['active'] ? 'font-bold text-white' : 'text-blue-100' }}">{{ $link['label'] }}</a>
+                @endforeach
+            </nav>
+            <div class="hidden md:flex items-center gap-2 text-sm font-semibold whitespace-nowrap">
                 @auth
-                    <a href="{{ route('account') }}" class="px-2.5 sm:px-3 py-2 rounded-lg hover:bg-white/10 transition">Tài khoản</a>
+                    <a href="{{ route('account') }}" class="px-3 py-2 rounded-lg hover:bg-white/10 transition">Tài khoản</a>
                 @else
-                    <a href="{{ route('login') }}" class="px-2.5 sm:px-3 py-2 rounded-lg hover:bg-white/10 transition">Đăng nhập</a>
+                    <a href="{{ route('login') }}" class="px-3 py-2 rounded-lg hover:bg-white/10 transition">Đăng nhập</a>
                     <x-button :href="route('register')" size="sm">Đăng ký</x-button>
                 @endauth
-            </nav>
+            </div>
+
+            {{-- Menu trên điện thoại: thẻ <details> tự đóng mở, không cần JavaScript --}}
+            <details class="md:hidden group">
+                <summary class="list-none [&::-webkit-details-marker]:hidden p-2 -mr-2 rounded-lg cursor-pointer hover:bg-white/10" aria-label="Menu">
+                    <svg class="w-6 h-6 group-open:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/>
+                    </svg>
+                    <svg class="w-6 h-6 hidden group-open:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
+                    </svg>
+                </summary>
+                <nav class="absolute inset-x-0 top-16 border-t border-white/20 bg-brand px-4 py-3 shadow-lg" aria-label="Menu chính">
+                    @foreach ($links as $link)
+                        <a href="{{ $link['url'] }}" @if ($link['active']) aria-current="page" @endif
+                            class="block rounded-lg px-3 py-3 hover:bg-white/10 {{ $link['active'] ? 'font-bold' : 'font-medium' }}">{{ $link['label'] }}</a>
+                    @endforeach
+                    @auth
+                        <a href="{{ route('account') }}" class="block rounded-lg px-3 py-3 font-medium hover:bg-white/10">Tài khoản</a>
+                    @else
+                        <a href="{{ route('login') }}" class="block rounded-lg px-3 py-3 font-medium hover:bg-white/10">Đăng nhập</a>
+                        <x-button :href="route('register')" size="sm" class="mt-2 w-full">Đăng ký</x-button>
+                    @endauth
+                </nav>
+            </details>
         </div>
     </header>
 
