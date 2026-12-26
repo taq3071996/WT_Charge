@@ -276,7 +276,7 @@ theo xác nhận của người kiểm thử.
 | P12 | Khôi phục bộ màu dùng chung theo phân công | RESOLVED |
 | P13 | Giao diện lịch sử chỉ hiển thị một chuyến đi cố định | RESOLVED |
 | P14 | Kết nối lịch sử chuyến đi với tài khoản đăng nhập | Pending integration |
-| P15 | Kiểm thử lại responsive sau khi cải tiến lịch sử | Pending retest |
+| P15 | Kiểm thử lại responsive sau khi cải tiến lịch sử | COMPLETED - 6/6 PASS |
 
 ## 7. Tổng hợp kết quả kiểm thử mới nhất
 
@@ -290,6 +290,7 @@ theo xác nhận của người kiểm thử.
 | Kiểm thử điều hướng lịch sử | 4/4 PASS |
 | Số hãng xe hỗ trợ lựa chọn | 8 |
 | Số mẫu xe hỗ trợ lựa chọn | 23 |
+| Kiểm thử lại responsive lịch sử | 6/6 PASS |
 
 ## 8. Kết luận
 
@@ -306,6 +307,6 @@ theo xác nhận của người kiểm thử.
   với 182 assertions và không có test thất bại.
 - Chưa xác nhận độ chính xác của thuật toán, bản đồ,
   trạm sạc và dữ liệu lịch sử thực tế.
-- Cần kiểm thử lại responsive cho giao diện lịch sử mới.
+- Hoàn thành kiểm thử lại responsive cho giao diện lịch sử mới: 6/6 PASS.
 - Cần kiểm thử tích hợp sau khi các thành viên
   hoàn thành những chức năng liên quan.
