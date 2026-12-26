@@ -5,6 +5,7 @@
  * Được nạp từ web.php bằng: require __DIR__.'/internal.php';
  */
 
+use App\Http\Controllers\Order\ChargingSimulatorController;
 use App\Http\Controllers\Order\InternalController;
 use App\Http\Controllers\Order\OrderController;
 use App\Http\Controllers\Order\PackageController;
@@ -37,4 +38,10 @@ Route::prefix('api')->middleware(ForceJson::class)->group(function () {
         Route::get('my/packages', [OrderController::class, 'myPackages']);
         Route::get('my/charging-sessions', [OrderController::class, 'mySessions']);
     });
+});
+
+// 4. Trang có nút "mô phỏng phiên sạc".
+Route::middleware('auth')->group(function () {
+    Route::get('demo/charging', [ChargingSimulatorController::class, 'show'])->name('charging.simulate');
+    Route::post('demo/charging', [ChargingSimulatorController::class, 'store'])->name('charging.simulate.store');
 });
