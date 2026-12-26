@@ -46,8 +46,8 @@
                         <div class="h-full rounded-full {{ $usable ? 'bg-brand' : 'bg-slate-400' }}" style="width: {{ $percent }}%"></div>
                     </div>
                     <dl class="mt-4 flex justify-between text-sm">
-                        <div><dt class="text-slate-600">Ngày mua</dt><dd class="font-semibold">{{ $package->created_at->format('d/m/Y') }}</dd></div>
-                        <div class="text-right"><dt class="text-slate-600">Hạn dùng</dt><dd class="font-semibold">{{ $package->expires_at->format('d/m/Y') }}</dd></div>
+                        <div><dt class="text-slate-600">Ngày mua</dt><dd class="font-semibold">{{ Format::date($package->created_at) }}</dd></div>
+                        <div class="text-right"><dt class="text-slate-600">Hạn dùng</dt><dd class="font-semibold">{{ Format::date($package->expires_at) }}</dd></div>
                     </dl>
                 </x-card>
             @endforeach

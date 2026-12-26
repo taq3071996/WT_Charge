@@ -39,7 +39,7 @@
                     @php([$color, $label] = $statuses[$order->status] ?? ['gray', $order->status])
                     <li class="grid grid-cols-2 items-center gap-x-4 gap-y-2 rounded-2xl border border-slate-200 bg-white p-6 text-sm lg:grid-cols-12 lg:rounded-none lg:border-0 lg:py-4">
                         <span class="text-base font-bold text-brand lg:col-span-2 lg:text-sm">{{ $order->code }}</span>
-                        <span class="order-3 col-span-2 text-slate-600 lg:order-none">{{ $order->created_at->format('d/m/Y') }}</span>
+                        <span class="order-3 col-span-2 text-slate-600 lg:order-none">{{ Format::date($order->created_at) }}</span>
                         <span class="order-2 col-span-2 text-base lg:order-none lg:text-sm">
                             @foreach ($order->items as $item)
                                 <span class="block">{{ $item->package_name }} × {{ $item->quantity }}</span>

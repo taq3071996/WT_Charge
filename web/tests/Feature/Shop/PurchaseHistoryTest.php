@@ -39,6 +39,15 @@ class PurchaseHistoryTest extends OrderTestCase
         $this->get('/purchase-history?page=2')->assertSeeText($oldest->code);
     }
 
+    public function test_shows_dates_in_vietnam_time(): void
+    {
+        $this->travelTo('2026-12-25 18:30:00'); // giờ UTC, ở Việt Nam là 01:30 ngày 26
+        $this->buy('START40');
+
+        $this->actingAs($this->user)->get('/purchase-history')->assertSeeText('26/12/2026');
+        $this->get('/my-packages')->assertSeeText(['26/12/2026', '25/01/2027']);
+    }
+
     private function pendingOrder(): Order
     {
         return app(OrderService::class)->create($this->user, [['package_id' => $this->packageId('START40'), 'quantity' => 1]]);
