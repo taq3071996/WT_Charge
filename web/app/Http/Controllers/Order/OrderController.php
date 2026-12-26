@@ -73,6 +73,8 @@ class OrderController
     {
         $this->mustOwn($request, $payment->order);
         $this->mustAllowTestPayment();
+        // Giao dịch VNPay chỉ được xác nhận bằng dữ liệu VNPay đã ký.
+        abort_unless($payment->method === 'test', 403, 'Giao dịch này phải do cổng thanh toán xác nhận.');
         $data = $request->validate(['success' => ['required', 'boolean']]);
 
         $payment = $payments->confirm($payment, (bool) $data['success']);

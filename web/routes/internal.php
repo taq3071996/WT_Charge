@@ -9,6 +9,7 @@ use App\Http\Controllers\Order\ChargingSimulatorController;
 use App\Http\Controllers\Order\InternalController;
 use App\Http\Controllers\Order\OrderController;
 use App\Http\Controllers\Order\PackageController;
+use App\Http\Controllers\Order\VnpayController;
 use App\Http\Middleware\ForceJson;
 use App\Http\Middleware\VerifyInternalKey;
 use Illuminate\Support\Facades\Route;
@@ -46,3 +47,8 @@ Route::middleware('auth')->group(function () {
     Route::get('demo/charging', [ChargingSimulatorController::class, 'show'])->name('charging.simulate');
     Route::post('demo/charging', [ChargingSimulatorController::class, 'store'])->name('charging.simulate.store');
 });
+
+// 5. VNPay sandbox. IPN do máy chủ VNPay gọi nên không có phiên đăng nhập; bảo vệ bằng chữ ký.
+Route::post('orders/{order}/vnpay', [VnpayController::class, 'pay'])->middleware('auth')->name('vnpay.pay');
+Route::get('payments/vnpay/return', [VnpayController::class, 'return'])->name('vnpay.return');
+Route::get('payments/vnpay/ipn', [VnpayController::class, 'ipn'])->withoutMiddleware('web')->name('vnpay.ipn');
