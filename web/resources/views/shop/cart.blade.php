@@ -15,7 +15,7 @@
         <x-card class="mt-6 text-center">
             <p class="text-lg font-bold text-slate-900">Giỏ hàng đang trống</p>
             <p class="mt-1 text-slate-600">Chọn một gói sạc để bắt đầu.</p>
-            <x-button :href="Route::has('packages.index') ? route('packages.index') : url('/')" class="mt-5">Xem gói sạc</x-button>
+            <x-button :href="route('packages.index')" class="mt-5">Xem gói sạc</x-button>
         </x-card>
     @else
         <div class="mt-6 grid gap-6 lg:grid-cols-3 lg:items-start">

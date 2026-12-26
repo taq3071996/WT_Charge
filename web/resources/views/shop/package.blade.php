@@ -3,9 +3,7 @@
 @section('title', 'Gói '.$package->name)
 
 @section('content')
-    @if (Route::has('packages.index'))
-        <a href="{{ route('packages.index') }}" class="text-sm font-semibold text-brand hover:underline">← Tất cả gói sạc</a>
-    @endif
+    <a href="{{ route('packages.index') }}" class="text-sm font-semibold text-brand hover:underline">← Tất cả gói sạc</a>
 
     <div class="mt-4 grid gap-6 lg:grid-cols-3 lg:items-start">
         <div class="lg:col-span-2 space-y-6">
@@ -46,12 +44,14 @@
         <x-card>
             <p class="text-sm text-slate-600">Giá gói</p>
             <p class="text-3xl font-bold text-slate-900">{{ Format::money($package->price) }}</p>
-            <form method="POST" action="{{ route('cart.store') }}" class="mt-5 space-y-5">
-                @csrf
-                <input type="hidden" name="package_id" value="{{ $package->id }}">
-                <x-input name="quantity" type="number" label="Số lượng" value="1" min="1" :max="\App\Services\Shop\Cart::MAX_QUANTITY" required />
-                <x-button type="submit" class="w-full">Thêm vào giỏ</x-button>
-            </form>
+            @if (auth()->user()?->role !== 'admin')
+                <form method="POST" action="{{ route('cart.store') }}" class="mt-5 space-y-5">
+                    @csrf
+                    <input type="hidden" name="package_id" value="{{ $package->id }}">
+                    <x-input name="quantity" type="number" label="Số lượng" value="1" min="1" :max="\App\Services\Shop\Cart::MAX_QUANTITY" required />
+                    <x-button type="submit" class="w-full">Thêm vào giỏ</x-button>
+                </form>
+            @endif
         </x-card>
     </div>
 @endsection

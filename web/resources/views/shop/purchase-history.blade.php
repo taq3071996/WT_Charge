@@ -19,7 +19,7 @@
         <x-card class="mt-6 text-center">
             <p class="text-lg font-bold text-slate-900">Bạn chưa có đơn hàng nào</p>
             <p class="mt-1 text-slate-600">Đơn hàng sẽ hiện ở đây sau khi bạn đặt mua gói.</p>
-            <x-button :href="Route::has('packages.index') ? route('packages.index') : url('/')" class="mt-5">Xem gói sạc</x-button>
+            <x-button :href="route('packages.index')" class="mt-5">Xem gói sạc</x-button>
         </x-card>
     @else
         <p class="mt-1 text-slate-600">{{ $orders->total() }} đơn hàng, mới nhất ở trên.</p>

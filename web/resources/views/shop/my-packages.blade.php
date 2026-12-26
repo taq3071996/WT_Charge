@@ -2,10 +2,6 @@
 @extends('layouts.app')
 @section('title', 'Gói của tôi')
 
-@php
-    $shopUrl = Route::has('packages.index') ? route('packages.index') : url('/');
-@endphp
-
 @section('content')
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -13,7 +9,7 @@
             <p class="mt-1 text-slate-600">Gói sắp hết hạn được trừ trước.</p>
         </div>
         @if ($packages->isNotEmpty())
-            <x-button :href="$shopUrl">Mua thêm gói</x-button>
+            <x-button :href="route('packages.index')">Mua thêm gói</x-button>
         @endif
     </div>
 
@@ -21,7 +17,7 @@
         <x-card class="mt-6 text-center">
             <p class="text-lg font-bold text-slate-900">Bạn chưa có gói nào</p>
             <p class="mt-1 text-slate-600">Gói sẽ hiện ở đây sau khi thanh toán xong.</p>
-            <x-button :href="$shopUrl" class="mt-5">Xem gói sạc</x-button>
+            <x-button :href="route('packages.index')" class="mt-5">Xem gói sạc</x-button>
         </x-card>
     @else
         <x-card class="mt-6">

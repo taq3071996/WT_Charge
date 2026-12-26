@@ -8,11 +8,13 @@
 use App\Http\Controllers\Shop\CartController;
 use App\Http\Controllers\Shop\MyPackagesController;
 use App\Http\Controllers\Shop\PackageDetailController;
+use App\Http\Controllers\Shop\PackageListController;
 use App\Http\Controllers\Shop\PurchaseHistoryController;
 use App\Http\Middleware\EnsureCustomer;
 use Illuminate\Support\Facades\Route;
 
 // Ai cũng xem được.
+Route::get('packages', PackageListController::class)->name('packages.index');
 Route::get('packages/{id}', PackageDetailController::class)->whereNumber('id')->name('packages.show');
 
 // Cần đăng nhập bằng tài khoản khách hàng.
