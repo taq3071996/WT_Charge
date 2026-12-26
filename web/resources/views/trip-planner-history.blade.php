@@ -356,11 +356,17 @@
                     >
                         Xem chi tiết minh họa
                     </a>
+                @elseif(!$isDemo && !empty($trip['id']))
+                    <a href="{{ route('trip-planner.detail', ['trip' => $trip['id']]) }}"
+                    class="btn btn-outline">
+                        Xem chi tiết
+                    </a>
                 @else
                     <button type="button" disabled>
                         Xem chi tiết
                     </button>
                 @endif
+
 
                 <button type="button" disabled>
                     Xóa chuyến đi

@@ -442,4 +442,112 @@ public function test_history_displays_multiple_trips(): void
     $view->assertSee('Không khả thi');
     $view->assertSee('Mức pin không đủ.');
 }
+
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('sampleTripProvider')]
+    public function test_sample_trip_input(
+        string $start,
+        string $destination,
+        string $vehicle,
+        string $vehicleName,
+        int $battery
+    ): void {
+        $response = $this->get($this->resultUrl([
+            'start' => $start,
+            'destination' => $destination,
+            'vehicle' => $vehicle,
+            'battery' => $battery,
+        ]));
+
+        $response->assertOk();
+        $response->assertViewIs('trip-planner-result');
+        $response->assertSee($start);
+        $response->assertSee($destination);
+        $response->assertSee($vehicleName);
+    }
+
+    public static function sampleTripProvider(): array
+    {
+        return [
+            'TH01 - HCM Da Lat' => [
+                'TP Hồ Chí Minh',
+                'Đà Lạt',
+                'vf8',
+                'VinFast VF 8',
+                80,
+            ],
+
+            'TH02 - HCM Vung Tau' => [
+                'TP Hồ Chí Minh',
+                'Vũng Tàu',
+                'vf3',
+                'VinFast VF 3',
+                100,
+            ],
+
+            'TH03 - HCM Can Tho' => [
+                'TP Hồ Chí Minh',
+                'Cần Thơ',
+                'tesla_model3',
+                'Tesla Model 3',
+                60,
+            ],
+
+            'TH04 - HCM Phan Thiet' => [
+                'TP Hồ Chí Minh',
+                'Phan Thiết',
+                'byd_dolphin',
+                'BYD Dolphin',
+                75,
+            ],
+
+            'TH05 - Ha Noi Hai Phong' => [
+                'Hà Nội',
+                'Hải Phòng',
+                'hyundai_ioniq5',
+                'Hyundai IONIQ 5',
+                90,
+            ],
+
+            'TH06 - Ha Noi Ha Long' => [
+                'Hà Nội',
+                'Hạ Long',
+                'kia_ev6',
+                'Kia EV6',
+                50,
+            ],
+
+            'TH07 - Da Nang Hoi An' => [
+                'Đà Nẵng',
+                'Hội An',
+                'bmw_i4',
+                'BMW i4',
+                40,
+            ],
+
+            'TH08 - Da Nang Hue' => [
+                'Đà Nẵng',
+                'Huế',
+                'mercedes_eqe',
+                'Mercedes-Benz EQE',
+                20,
+            ],
+
+            'TH09 - HCM Nha Trang' => [
+                'TP Hồ Chí Minh',
+                'Nha Trang',
+                'geely_ex5',
+                'Geely EX5',
+                5,
+            ],
+
+            'TH10 - Ha Noi Ninh Binh' => [
+                'Hà Nội',
+                'Ninh Bình',
+                'vf7',
+                'VinFast VF 7',
+                0,
+            ],
+        ];
+    }
 }

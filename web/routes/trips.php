@@ -87,7 +87,43 @@ Route::get('/trip-planner/result', function (Request $request) {
 
 })->name('trip-planner.result');
 
-Route::get('/trip-planner/history', function () {
+Route::get('/trip-planner/history', function (Request $request) {
+
+    if ($request->user()) {
+        $trips = \App\Models\Trip::query()
+            ->where('user_id', $request->user()->id)
+            ->with(['vehicle', 'suggestedPackage'])
+            ->withCount('stops')
+            ->latest()
+            ->orderByDesc('id')
+            ->get()
+            ->map(function ($trip) {
+                return [
+                    'id' => $trip->id,
+                    'origin_name' => $trip->origin_name,
+                    'destination_name' => $trip->destination_name,
+                    'created_at' => $trip->created_at->format('d/m/Y'),
+                    'feasible' => $trip->feasible,
+                    'reason' => $trip->reason,
+                    'total_distance_km' => $trip->total_distance_km,
+                    'duration_hours' =>
+                        $trip->driving_minutes !== null &&
+                        $trip->charging_minutes !== null
+                            ? ($trip->driving_minutes + $trip->charging_minutes) / 60
+                            : null,
+                    'energy_kwh' => $trip->total_charge_kwh,
+                    'stops_count' => $trip->stops_count,
+                    'vehicle_name' => $trip->vehicle?->name,
+                    'start_battery_percent' => $trip->start_battery_percent,
+                    'suggested_package' => $trip->suggestedPackage?->name,
+                ];
+            });
+
+        return view('trip-planner-history', [
+            'trips' => $trips,
+            'isDemo' => false,
+        ]);
+    }
 
     $trips = [
         [
@@ -112,3 +148,25 @@ Route::get('/trip-planner/history', function () {
     ]);
 
 })->name('trip-planner.history');
+
+
+Route::get('/trip-planner/history/{trip}', function (
+    Request $request,
+    \App\Models\Trip $trip
+) {
+    abort_unless(
+        $trip->user_id == $request->user()->id,
+        404
+    );
+
+    $trip->load([
+        'vehicle',
+        'suggestedPackage',
+        'stops',
+    ]);
+
+    return view('trip-planner-detail', [
+        'trip' => $trip,
+    ]);
+
+})->middleware('auth')->name('trip-planner.detail');
