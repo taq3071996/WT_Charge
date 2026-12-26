@@ -12,7 +12,7 @@
 
     body {
         font-family: Arial, sans-serif;
-        background-color: #f4f7f5;
+        background-color: #f5f7fa;
         margin: 0;
         padding: 40px 20px;
         color: #1f2937;
@@ -20,7 +20,7 @@
 
     h1 {
         text-align: center;
-        color: #166534;
+        color: #0123a1;
         margin-bottom: 10px;
     }
 
@@ -59,15 +59,15 @@
     }
 
     input:focus, select:focus {
-        outline: 2px solid #16a34a;
-        border-color: #16a34a;
+        outline: 2px solid #0123a1;
+        border-color: #0123a1;
     }
 
     button {
         width: 100%;
         padding: 14px;
-        background: #16a34a;
-        color: white;
+        background: #ff8b26;
+        color: #111827;
         border: none;
         border-radius: 8px;
         font-size: 16px;
@@ -76,7 +76,7 @@
     }
 
     button:hover {
-        background: #15803d;
+        background: #f57b15;
     }
 </style>
 </head>

@@ -14,14 +14,14 @@
         body {
             margin: 0;
             font-family: Arial, sans-serif;
-            background: #f4f7f5;
+            background: #f5f7fa;
             color: #1f2937;
         }
 
         header {
             background: white;
             padding: 20px 5%;
-            color: #166534;
+            color: #0123a1;
             font-size: 22px;
             font-weight: bold;
         }
@@ -34,7 +34,7 @@
 
         h1 {
             font-size: 26px;
-            color: #166534;
+            color: #0123a1;
         }
 
         h2 {
@@ -87,8 +87,8 @@
 
         button, .btn {
             display: inline-block;
-            background: #16a34a;
-            color: white;
+            background: #ff8b26;
+            color: #111827;
             padding: 12px 20px;
             border: none;
             border-radius: 6px;
@@ -100,7 +100,7 @@
         }
 
         button:hover, .btn:hover {
-            background: #15803d;
+            background: #f57b15;
         }
 
         button:disabled {
@@ -115,12 +115,12 @@
 
         .btn-outline {
             background: white;
-            color: #166534;
-            border: 1px solid #166534;
+            color: #0123a1;
+            border: 1px solid #0123a1;
         }
 
         .btn-outline:hover {
-            background: #dcfce7;
+            background: #e8edff;
         }
 
         .map {
@@ -158,7 +158,7 @@
         }
 
         .stat strong {
-            color: #166534;
+            color: #0123a1;
             font-size: 24px;
         }
 
