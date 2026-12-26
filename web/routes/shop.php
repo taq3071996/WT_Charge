@@ -8,6 +8,7 @@
 use App\Http\Controllers\Shop\CartController;
 use App\Http\Controllers\Shop\MyPackagesController;
 use App\Http\Controllers\Shop\PackageDetailController;
+use App\Http\Controllers\Shop\PurchaseHistoryController;
 use App\Http\Middleware\EnsureCustomer;
 use Illuminate\Support\Facades\Route;
 
@@ -22,4 +23,5 @@ Route::middleware(['auth', EnsureCustomer::class])->group(function () {
     Route::delete('cart/{id}', [CartController::class, 'destroy'])->whereNumber('id')->name('cart.destroy');
 
     Route::get('my-packages', MyPackagesController::class)->name('my-packages');
+    Route::get('purchase-history', PurchaseHistoryController::class)->name('purchase-history');
 });

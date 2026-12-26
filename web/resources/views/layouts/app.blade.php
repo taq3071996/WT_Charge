@@ -16,7 +16,10 @@
         ['label' => 'Gói sạc', 'route' => 'packages.index', 'group' => 'packages.*'],
         ['label' => 'Bản đồ trạm', 'route' => 'stations.index', 'group' => 'stations.*'],
         ['label' => 'Lịch trình', 'route' => 'trip-planner', 'group' => 'trip-planner*'],
-        ...($isCustomer ? [['label' => 'Gói của tôi', 'route' => 'my-packages', 'group' => 'my-packages']] : []),
+        ...($isCustomer ? [
+            ['label' => 'Gói của tôi', 'route' => 'my-packages', 'group' => 'my-packages'],
+            ['label' => 'Lịch sử mua', 'route' => 'purchase-history', 'group' => 'purchase-history'],
+        ] : []),
     ])->filter(fn ($link) => Route::has($link['route']))->map(fn ($link) => [
         'label' => $link['label'],
         'url' => route($link['route']),
@@ -47,13 +50,13 @@
             </a>
 
             {{-- Menu trên máy tính --}}
-            <nav class="hidden md:flex flex-1 items-center gap-1 pl-4 text-sm font-medium whitespace-nowrap" aria-label="Menu chính">
+            <nav class="hidden lg:flex flex-1 items-center gap-1 pl-4 text-sm font-medium whitespace-nowrap" aria-label="Menu chính">
                 @foreach ($links as $link)
                     <a href="{{ $link['url'] }}" @if ($link['active']) aria-current="page" @endif
                         class="px-3 py-2 rounded-lg hover:bg-white/10 transition {{ $link['active'] ? 'font-bold text-white' : 'text-blue-100' }}">{{ $link['label'] }}</a>
                 @endforeach
             </nav>
-            <div class="hidden md:flex items-center gap-2 text-sm font-semibold whitespace-nowrap">
+            <div class="hidden lg:flex items-center gap-2 text-sm font-semibold whitespace-nowrap">
                 @auth
                     <a href="{{ route('account') }}" class="px-3 py-2 rounded-lg hover:bg-white/10 transition">Tài khoản</a>
                 @else
@@ -65,7 +68,7 @@
             {{-- Giỏ hàng, chỉ khách đã đăng nhập mới có --}}
             @if ($isCustomer)
                 @php($cartCount = app(\App\Services\Shop\Cart::class)->count())
-                <a href="{{ route('cart.index') }}" class="ml-auto flex items-center gap-1.5 rounded-lg px-2 py-2 hover:bg-white/10 transition md:order-last" aria-label="Giỏ hàng, {{ $cartCount }} gói">
+                <a href="{{ route('cart.index') }}" class="ml-auto flex items-center gap-1.5 rounded-lg px-2 py-2 hover:bg-white/10 transition lg:order-last" aria-label="Giỏ hàng, {{ $cartCount }} gói">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l2.4 12h10.8L20 7H6M9 20h.01M17 20h.01"/>
                     </svg>
@@ -74,7 +77,7 @@
             @endif
 
             {{-- Menu trên điện thoại: thẻ <details> tự đóng mở, không cần JavaScript --}}
-            <details class="md:hidden group">
+            <details class="lg:hidden group">
                 <summary class="list-none [&::-webkit-details-marker]:hidden p-2 -mr-2 rounded-lg cursor-pointer hover:bg-white/10" aria-label="Menu">
                     <svg class="w-6 h-6 group-open:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/>
