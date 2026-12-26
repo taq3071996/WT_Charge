@@ -212,7 +212,7 @@ class TripPlannerTest extends TestCase
     public function test_start_exceeding_max_length_is_rejected(): void
     {
         $response = $this->get(
-            $this->resultUrl(['start' => str_repeat('A', 256)])
+            $this->resultUrl(['start' => str_repeat('A', 151)])
         );
 
         $response->assertStatus(422);
@@ -223,7 +223,7 @@ class TripPlannerTest extends TestCase
     public function test_destination_exceeding_max_length_is_rejected(): void
     {
         $response = $this->get(
-            $this->resultUrl(['destination' => str_repeat('A', 256)])
+            $this->resultUrl(['destination' => str_repeat('A', 151)])
         );
 
         $response->assertStatus(422);
@@ -288,6 +288,7 @@ class TripPlannerTest extends TestCase
         $response->assertSee('Dữ liệu kết quả minh họa theo thiết kế Figma.');
         $response->assertSee('Bản đồ lộ trình minh họa');
     }
+
     public function test_same_location_with_different_case_is_rejected(): void
     {
         $response = $this->get(
@@ -315,5 +316,28 @@ class TripPlannerTest extends TestCase
         $response->assertViewIs('trip-planner-error');
         $response->assertSee('Điểm đến phải khác điểm xuất phát.');
     }
-}
 
+    public function test_start_with_exactly_150_characters_is_accepted(): void
+    {
+        $response = $this->get(
+            $this->resultUrl([
+                'start' => str_repeat('A', 150),
+            ])
+        );
+
+        $response->assertStatus(200);
+        $response->assertViewIs('trip-planner-result');
+    }
+
+    public function test_destination_with_exactly_150_characters_is_accepted(): void
+    {
+        $response = $this->get(
+            $this->resultUrl([
+                'destination' => str_repeat('B', 150),
+            ])
+        );
+
+        $response->assertStatus(200);
+        $response->assertViewIs('trip-planner-result');
+    }
+}

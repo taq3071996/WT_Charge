@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -90,13 +89,15 @@
         <div>
             <label for="start">Điểm xuất phát</label>
             <input type="text" id="start" name="start"
-                   placeholder="Nhập điểm xuất phát" required>
+                   placeholder="Nhập điểm xuất phát"
+                   maxlength="150" required>
         </div>
 
         <div>
             <label for="destination">Điểm đến</label>
             <input type="text" id="destination" name="destination"
-                   placeholder="Nhập điểm đến" required>
+                   placeholder="Nhập điểm đến"
+                   maxlength="150" required>
         </div>
 
         <div>

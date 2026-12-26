@@ -19,8 +19,8 @@ Route::get('/trip-planner/result', function (Request $request) {
     ]);
 
     $validator = Validator::make($input, [
-        'start' => 'required|string|max:255',
-        'destination' => 'required|string|max:255|different:start',
+        'start' => 'required|string|max:150',
+        'destination' => 'required|string|max:150|different:start',
         'vehicle' => 'required|in:vf3,vf5,vf6,vf7,vf8,vf9',
         'battery' => 'required|integer|min:0|max:100',
     ], [
