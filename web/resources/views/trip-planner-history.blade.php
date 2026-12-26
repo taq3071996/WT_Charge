@@ -84,6 +84,7 @@
         .trip-heading h2 {
             color: #166534;
             margin-bottom: 8px;
+            overflow-wrap: anywhere;
         }
 
         .trip-date {
@@ -100,9 +101,14 @@
             font-weight: bold;
         }
 
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
         .summary {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 15px;
             margin: 20px 0;
         }
@@ -124,11 +130,13 @@
         .stat strong {
             color: #166534;
             font-size: 20px;
+            overflow-wrap: anywhere;
         }
 
         .trip-info {
             font-size: 14px;
             line-height: 1.8;
+            overflow-wrap: anywhere;
         }
 
         .actions {
@@ -172,13 +180,43 @@
             cursor: not-allowed;
         }
 
+        .empty-state {
+            text-align: center;
+            padding: 45px 20px;
+        }
+
+        .empty-state h2 {
+            color: #166534;
+        }
+
+        .empty-state p {
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
         @media (max-width: 768px) {
             .summary {
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
             .page-heading {
                 align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 480px) {
+            main {
+                padding: 16px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .actions .btn,
+            .actions button {
+                width: 100%;
             }
         }
     </style>
@@ -206,88 +244,150 @@
 
     </div>
 
-    <div class="demo-note">
-        Dữ liệu chuyến đi minh họa.
-        Chưa kết nối cơ sở dữ liệu lịch sử chuyến đi.
-    </div>
+    @if($isDemo)
+        <div class="demo-note">
+            Dữ liệu chuyến đi minh họa.
+            Chưa kết nối cơ sở dữ liệu lịch sử chuyến đi.
+        </div>
+    @endif
 
-    <section class="card">
+    @forelse($trips as $trip)
 
-        <div class="trip-heading">
+        <section class="card">
 
-            <div>
-                <h2>TP Hồ Chí Minh → Đà Lạt</h2>
+            <div class="trip-heading">
 
-                <span class="trip-date">
-                    Ngày lập kế hoạch: 25/12/2026
+                <div>
+                    <h2>
+                        {{ $trip['origin_name'] }}
+                        →
+                        {{ $trip['destination_name'] }}
+                    </h2>
+
+                    <span class="trip-date">
+                        Ngày lập kế hoạch:
+                        {{ $trip['created_at'] }}
+                    </span>
+                </div>
+
+                <span class="badge {{ $trip['feasible'] ? '' : 'badge-danger' }}">
+                    {{ $trip['feasible'] ? 'Khả thi' : 'Không khả thi' }}
                 </span>
+
             </div>
 
-            <span class="badge">
-                Khả thi
-            </span>
+            <div class="summary">
 
-        </div>
+                <div class="stat">
+                    <span>Quãng đường</span>
+                    <strong>
+                        {{ isset($trip['total_distance_km'])
+                            ? number_format($trip['total_distance_km'], 0, ',', '.') . ' km'
+                            : '—' }}
+                    </strong>
+                </div>
 
-        <div class="summary">
+                <div class="stat">
+                    <span>Thời gian</span>
+                    <strong>
+                        {{ isset($trip['duration_hours'])
+                            ? number_format($trip['duration_hours'], 1, ',', '.') . ' giờ'
+                            : '—' }}
+                    </strong>
+                </div>
 
-            <div class="stat">
-                <span>Quãng đường</span>
-                <strong>310 km</strong>
+                <div class="stat">
+                    <span>Năng lượng</span>
+                    <strong>
+                        {{ isset($trip['energy_kwh'])
+                            ? $trip['energy_kwh'] . ' kWh'
+                            : '—' }}
+                    </strong>
+                </div>
+
+                <div class="stat">
+                    <span>Điểm sạc</span>
+                    <strong>
+                        {{ isset($trip['stops_count'])
+                            ? $trip['stops_count'] . ' trạm'
+                            : '—' }}
+                    </strong>
+                </div>
+
             </div>
 
-            <div class="stat">
-                <span>Thời gian</span>
-                <strong>6,5 giờ</strong>
+            <div class="trip-info">
+
+                <div>
+                    <strong>Loại xe:</strong>
+                    {{ $trip['vehicle_name'] ?? 'Chưa xác định' }}
+                </div>
+
+                <div>
+                    <strong>Mức pin ban đầu:</strong>
+                    {{ $trip['start_battery_percent'] }}%
+                </div>
+
+                <div>
+                    <strong>Gói sạc đề xuất:</strong>
+                    {{ $trip['suggested_package'] ?? 'Chưa có đề xuất' }}
+                </div>
+
+                @if(!$trip['feasible'] && !empty($trip['reason']))
+                    <div>
+                        <strong>Lý do:</strong>
+                        {{ $trip['reason'] }}
+                    </div>
+                @endif
+
             </div>
 
-            <div class="stat">
-                <span>Năng lượng</span>
-                <strong>65 kWh</strong>
+            <div class="actions">
+
+                @if($isDemo && $trip['feasible'] && !empty($trip['vehicle_code']))
+                    <a
+                        href="{{ route('trip-planner.result', [
+                            'start' => $trip['origin_name'],
+                            'destination' => $trip['destination_name'],
+                            'vehicle' => $trip['vehicle_code'],
+                            'battery' => $trip['start_battery_percent']
+                        ]) }}"
+                        class="btn btn-outline"
+                    >
+                        Xem chi tiết minh họa
+                    </a>
+                @else
+                    <button type="button" disabled>
+                        Xem chi tiết
+                    </button>
+                @endif
+
+                <button type="button" disabled>
+                    Xóa chuyến đi
+                </button>
+
             </div>
 
-            <div class="stat">
-                <span>Điểm sạc</span>
-                <strong>2 trạm</strong>
-            </div>
+        </section>
 
-        </div>
+    @empty
 
-        <div class="trip-info">
-            <div>
-                <strong>Loại xe:</strong> VinFast VF 8
-            </div>
+        <section class="card empty-state">
 
-            <div>
-                <strong>Mức pin ban đầu:</strong> 80%
-            </div>
+            <h2>Chưa có chuyến đi nào</h2>
 
-            <div>
-                <strong>Gói sạc đề xuất:</strong> 30 kWh
-            </div>
-        </div>
+            <p>
+                Bạn chưa có lịch sử chuyến đi.
+                Hãy bắt đầu lập kế hoạch cho chuyến đi đầu tiên.
+            </p>
 
-        <div class="actions">
-
-            <a
-                href="{{ route('trip-planner.result', [
-                    'start' => 'TP Hồ Chí Minh',
-                    'destination' => 'Đà Lạt',
-                    'vehicle' => 'vf8',
-                    'battery' => 80
-                ]) }}"
-                class="btn btn-outline"
-            >
-                Xem chi tiết minh họa
+            <a href="{{ route('trip-planner') }}" class="btn">
+                Lập kế hoạch ngay
             </a>
 
-            <button type="button" disabled>
-                Xóa chuyến đi
-            </button>
+        </section>
 
-        </div>
-
-    </section>
+    @endforelse
 
     <a href="{{ route('trip-planner') }}"
        class="btn btn-outline">

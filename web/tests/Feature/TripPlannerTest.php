@@ -384,4 +384,62 @@ class TripPlannerTest extends TestCase
         $response->assertViewIs('trip-planner-error');
         $response->assertSee('Geely EX5');
     }
+    public function test_history_displays_demo_trip(): void
+{
+    $response = $this->get(route('trip-planner.history'));
+
+    $response->assertOk();
+    $response->assertViewHas('isDemo', true);
+    $response->assertSee('Dữ liệu chuyến đi minh họa');
+    $response->assertSee('TP Hồ Chí Minh');
+    $response->assertSee('Đà Lạt');
+    $response->assertSee('VinFast VF 8');
+    $response->assertSee('310 km');
+}
+
+public function test_history_displays_empty_state(): void
+{
+    $view = $this->view('trip-planner-history', [
+        'trips' => [],
+        'isDemo' => false,
+    ]);
+
+    $view->assertSee('Chưa có chuyến đi nào');
+    $view->assertSee('Lập kế hoạch ngay');
+    $view->assertDontSee('Dữ liệu chuyến đi minh họa');
+}
+
+public function test_history_displays_multiple_trips(): void
+{
+    $view = $this->view('trip-planner-history', [
+        'isDemo' => true,
+        'trips' => [
+            [
+                'origin_name' => 'Biên Hòa',
+                'destination_name' => 'Đà Lạt',
+                'created_at' => '26/12/2026',
+                'feasible' => true,
+                'vehicle_name' => 'BYD Atto 3',
+                'start_battery_percent' => 80,
+            ],
+            [
+                'origin_name' => 'TP Hồ Chí Minh',
+                'destination_name' => 'Vũng Tàu',
+                'created_at' => '26/12/2026',
+                'feasible' => false,
+                'vehicle_name' => 'Tesla Model 3',
+                'start_battery_percent' => 5,
+                'reason' => 'Mức pin không đủ.',
+            ],
+        ],
+    ]);
+
+    $view->assertSee('Biên Hòa');
+    $view->assertSee('Đà Lạt');
+    $view->assertSee('Vũng Tàu');
+    $view->assertSee('BYD Atto 3');
+    $view->assertSee('Tesla Model 3');
+    $view->assertSee('Không khả thi');
+    $view->assertSee('Mức pin không đủ.');
+}
 }

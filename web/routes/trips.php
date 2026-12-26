@@ -88,5 +88,27 @@ Route::get('/trip-planner/result', function (Request $request) {
 })->name('trip-planner.result');
 
 Route::get('/trip-planner/history', function () {
-    return view('trip-planner-history');
+
+    $trips = [
+        [
+            'origin_name' => 'TP Hồ Chí Minh',
+            'destination_name' => 'Đà Lạt',
+            'created_at' => '25/12/2026',
+            'feasible' => true,
+            'total_distance_km' => 310,
+            'duration_hours' => 6.5,
+            'energy_kwh' => 65,
+            'stops_count' => 2,
+            'vehicle_code' => 'vf8',
+            'vehicle_name' => 'VinFast VF 8',
+            'start_battery_percent' => 80,
+            'suggested_package' => '30 kWh',
+        ],
+    ];
+
+    return view('trip-planner-history', [
+        'trips' => $trips,
+        'isDemo' => true,
+    ]);
+
 })->name('trip-planner.history');
