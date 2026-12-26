@@ -21,7 +21,13 @@ Route::get('/trip-planner/result', function (Request $request) {
     $validator = Validator::make($input, [
         'start' => 'required|string|max:150',
         'destination' => 'required|string|max:150|different:start',
-        'vehicle' => 'required|in:vf3,vf5,vf6,vf7,vf8,vf9',
+        'vehicle' => [
+        'required',
+        'string',
+        \Illuminate\Validation\Rule::in(
+            collect(config('trip_vehicles'))->collapse()->keys()->all()
+        ),
+    ],
         'battery' => 'required|integer|min:0|max:100',
     ], [
         'start.required' => 'Vui lòng nhập điểm xuất phát.',

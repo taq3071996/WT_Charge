@@ -317,7 +317,7 @@
             <input id="destination" value="{{ request('destination', 'Đà Lạt') }}" readonly>
 
             <label for="vehicle">Loại xe</label>
-            <input id="vehicle" value="{{ 'VinFast VF ' . substr(request('vehicle', 'vf8'), 2) }}" readonly>
+            <input id="vehicle" value="{{ collect(config('trip_vehicles'))->collapse()->get(request('vehicle', 'vf8'), 'Không xác định') }}" readonly>
 
             <label for="battery">Mức pin hiện tại (%)</label>
             <input id="battery" type="number" value="{{ request('battery', 80) }}" readonly>

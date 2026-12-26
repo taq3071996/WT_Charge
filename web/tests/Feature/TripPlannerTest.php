@@ -340,4 +340,48 @@ class TripPlannerTest extends TestCase
         $response->assertStatus(200);
         $response->assertViewIs('trip-planner-result');
     }
+        public function test_all_supported_vehicles_are_accepted(): void
+    {
+        $vehicles = collect(config('trip_vehicles'))->collapse();
+
+        $this->assertCount(23, $vehicles);
+
+        foreach ($vehicles as $code => $name) {
+            $response = $this->get(route('trip-planner.result', [
+                'start' => 'TP Hồ Chí Minh',
+                'destination' => 'Đà Lạt',
+                'vehicle' => $code,
+                'battery' => 80,
+            ]));
+
+            $response->assertStatus(200);
+            $response->assertViewIs('trip-planner-result');
+            $response->assertSee('id="vehicle" value="' . $name . '"', false);
+        }
+    }
+
+    public function test_form_displays_all_vehicle_brands(): void
+    {
+        $response = $this->get(route('trip-planner'));
+
+        $response->assertStatus(200);
+
+        foreach (config('trip_vehicles') as $brand => $models) {
+            $response->assertSee('<optgroup label="' . $brand . '">', false);
+        }
+    }
+
+    public function test_error_displays_correct_vehicle_name(): void
+    {
+        $response = $this->get(route('trip-planner.result', [
+            'start' => 'TP Hồ Chí Minh',
+            'destination' => 'Đà Lạt',
+            'vehicle' => 'geely_ex5',
+            'battery' => 110,
+        ]));
+
+        $response->assertStatus(422);
+        $response->assertViewIs('trip-planner-error');
+        $response->assertSee('Geely EX5');
+    }
 }

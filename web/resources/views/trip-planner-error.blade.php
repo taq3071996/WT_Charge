@@ -205,14 +205,7 @@
         'battery' => 'Mức pin phải nằm trong khoảng 0–100%.'
     ];
 
-    $vehicles = [
-        'vf3' => 'VinFast VF 3',
-        'vf5' => 'VinFast VF 5',
-        'vf6' => 'VinFast VF 6',
-        'vf7' => 'VinFast VF 7',
-        'vf8' => 'VinFast VF 8',
-        'vf9' => 'VinFast VF 9'
-    ];
+    $vehicles = collect(config('trip_vehicles'))->collapse()->all();
 
     $start = is_scalar($input['start'] ?? null)
         ? $input['start'] : '';

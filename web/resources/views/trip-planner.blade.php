@@ -103,13 +103,17 @@
         <div>
             <label for="vehicle">Loại xe điện</label>
             <select id="vehicle" name="vehicle" required>
-                <option value="">Chọn loại xe điện</option>
-                <option value="vf3">VinFast VF 3</option>
-                <option value="vf5">VinFast VF 5</option>
-                <option value="vf6">VinFast VF 6</option>
-                <option value="vf7">VinFast VF 7</option>
-                <option value="vf8">VinFast VF 8</option>
-                <option value="vf9">VinFast VF 9</option>
+                <option value="">-- Chọn loại xe điện --</option>
+
+                @foreach(config('trip_vehicles') as $brand => $models)
+                    <optgroup label="{{ $brand }}">
+                        @foreach($models as $code => $name)
+                            <option value="{{ $code }}">
+                                {{ $name }}
+                            </option>
+                        @endforeach
+                    </optgroup>
+                @endforeach
             </select>
         </div>
 
