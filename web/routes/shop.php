@@ -6,6 +6,7 @@
  */
 
 use App\Http\Controllers\Shop\CartController;
+use App\Http\Controllers\Shop\CheckoutController;
 use App\Http\Controllers\Shop\MyPackagesController;
 use App\Http\Controllers\Shop\PackageDetailController;
 use App\Http\Controllers\Shop\PackageListController;
@@ -23,6 +24,13 @@ Route::middleware(['auth', EnsureCustomer::class])->group(function () {
     Route::post('cart', [CartController::class, 'store'])->name('cart.store');
     Route::patch('cart/{id}', [CartController::class, 'update'])->whereNumber('id')->name('cart.update');
     Route::delete('cart/{id}', [CartController::class, 'destroy'])->whereNumber('id')->name('cart.destroy');
+
+    // block: hai lần gửi cùng lúc phải xếp hàng, nên bấm đúp không tạo hai đơn.
+    Route::get('checkout', [CheckoutController::class, 'show'])->name('checkout.show');
+    Route::post('checkout', [CheckoutController::class, 'store'])->block()->name('checkout.store');
+    Route::get('orders/{order}', [CheckoutController::class, 'order'])->name('orders.show');
+    Route::post('orders/{order}/pay', [CheckoutController::class, 'pay'])->name('orders.pay');
+    Route::post('orders/{order}/cancel', [CheckoutController::class, 'cancel'])->name('orders.cancel');
 
     Route::get('my-packages', MyPackagesController::class)->name('my-packages');
     Route::get('purchase-history', PurchaseHistoryController::class)->name('purchase-history');

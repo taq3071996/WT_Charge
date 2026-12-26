@@ -59,11 +59,7 @@
                     <div class="flex justify-between"><dt class="text-slate-600">Tổng số kWh</dt><dd>{{ Format::kwh($lines->sum(fn ($line) => $line['package']->kwh * $line['quantity'])) }}</dd></div>
                     <div class="flex justify-between border-t border-slate-200 pt-3 text-lg font-bold text-slate-900"><dt>Tổng tiền</dt><dd>{{ Format::money($lines->sum('total')) }}</dd></div>
                 </dl>
-                @if (Route::has('checkout.show'))
-                    <x-button :href="route('checkout.show')" class="mt-5 w-full">Đặt hàng</x-button>
-                @else
-                    <x-button class="mt-5 w-full" disabled>Đặt hàng (sắp có)</x-button>
-                @endif
+                <x-button :href="route('checkout.show')" class="mt-5 w-full">Đặt hàng</x-button>
             </x-card>
         </div>
     @endif

@@ -3,15 +3,6 @@
 @extends('layouts.app')
 @section('title', 'Lịch sử mua')
 
-@php
-    $statuses = [
-        Order::PENDING => ['orange', 'Chờ thanh toán'],
-        Order::PAID => ['green', 'Hoàn thành'],
-        Order::CANCELLED => ['red', 'Đã hủy'],
-    ];
-    $hasDetail = Route::has('orders.show');
-@endphp
-
 @section('content')
     <h1 class="text-3xl font-bold tracking-tight text-brand">Lịch sử mua</h1>
 
@@ -36,7 +27,6 @@
             </div>
             <ul class="space-y-4 lg:space-y-0 lg:divide-y lg:divide-slate-200">
                 @foreach ($orders as $order)
-                    @php([$color, $label] = $statuses[$order->status] ?? ['gray', $order->status])
                     <li class="grid grid-cols-2 items-center gap-x-4 gap-y-2 rounded-2xl border border-slate-200 bg-white p-6 text-sm lg:grid-cols-12 lg:rounded-none lg:border-0 lg:py-4">
                         <span class="text-base font-bold text-brand lg:col-span-2 lg:text-sm">{{ $order->code }}</span>
                         <span class="order-3 col-span-2 text-slate-600 lg:order-none">{{ Format::date($order->created_at) }}</span>
@@ -47,16 +37,14 @@
                         </span>
                         <span class="order-4 text-slate-600 lg:order-none lg:text-slate-800">{{ Format::kwh($order->total_kwh) }}</span>
                         <span class="order-5 text-right text-lg font-bold text-slate-900 lg:order-none lg:col-span-2 lg:text-left lg:text-sm">{{ Format::money($order->total_amount) }}</span>
-                        <span class="order-1 text-right lg:order-none lg:col-span-1 lg:text-left"><x-badge :color="$color">{{ $label }}</x-badge></span>
-                        @if ($hasDetail)
-                            <span class="order-6 col-span-2 text-right lg:order-none">
-                                @if ($order->status === Order::PENDING)
-                                    <x-button :href="route('orders.show', $order)" size="sm" :aria-label="'Thanh toán đơn '.$order->code">Thanh toán</x-button>
-                                @else
-                                    <x-button :href="route('orders.show', $order)" variant="secondary" size="sm" :aria-label="'Chi tiết đơn '.$order->code">Chi tiết</x-button>
-                                @endif
-                            </span>
-                        @endif
+                        <span class="order-1 text-right lg:order-none lg:col-span-1 lg:text-left"><x-order-status :status="$order->status" /></span>
+                        <span class="order-6 col-span-2 text-right lg:order-none">
+                            @if ($order->status === Order::PENDING)
+                                <x-button :href="route('orders.show', $order)" size="sm" :aria-label="'Thanh toán đơn '.$order->code">Thanh toán</x-button>
+                            @else
+                                <x-button :href="route('orders.show', $order)" variant="secondary" size="sm" :aria-label="'Chi tiết đơn '.$order->code">Chi tiết</x-button>
+                            @endif
+                        </span>
                     </li>
                 @endforeach
             </ul>

@@ -48,6 +48,11 @@ class Cart
         session(['cart' => array_diff_key($this->items(), [$packageId => true])]);
     }
 
+    public function clear(): void
+    {
+        session()->forget('cart');
+    }
+
     /**
      * Các dòng trong giỏ, giá đọc từ CSDL. Gói đã ngừng bán không có trong kết quả.
      *
