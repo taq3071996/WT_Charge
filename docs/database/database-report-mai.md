@@ -25,7 +25,7 @@ Các quyết định chính:
 
 ## 2. Luồng mua gói
 
-Tạo đơn (`pending`) → mở giao dịch thử nghiệm → xác nhận thành công → đơn thành `paid` và cộng kWh.
+Tạo đơn (`pending`) → mở giao dịch thử nghiệm hoặc VNPay sandbox → xác nhận thành công → đơn thành `paid` và cộng kWh.
 
 Cập nhật đơn và cộng kWh nằm trong cùng một transaction: hoặc xong cả hai, hoặc không có gì thay đổi. Xác nhận lặp không cộng hai lần nhờ hai lớp:
 
@@ -43,7 +43,7 @@ Số kWh không bao giờ âm, và trigger của SQLite chặn thêm một lớp
 
 ## 4. Kiểm thử
 
-Chạy trên SQLite. Kết quả: 24 test của phần này đều đạt.
+Chạy trên SQLite. Kết quả: 36 test của phần này đều đạt.
 
 | Tiêu chí | Cách kiểm tra | Kết quả |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ Các phép thử gửi cùng lúc được chạy thủ công qua HTTP trên má
 
 ## 6. Giới hạn
 
-- Thanh toán là thử nghiệm: người dùng tự bấm xác nhận, không có cổng thanh toán thật và chữ ký xác thực.
+- Thanh toán chỉ chạy ở môi trường thử nghiệm. Kết quả VNPay được kiểm tra bằng chữ ký HMAC-SHA512, mới thử bằng dữ liệu tự ký trong test.
 - Giá, hạn dùng và trạm sạc là số liệu giả định.
 - Chưa có hoàn tiền. Đơn đã thanh toán không hủy được.
 - Hai phiên sạc song song của một khách có thể vượt gói. Hệ thống ghi lại phần vượt chứ không ngăn trước.
