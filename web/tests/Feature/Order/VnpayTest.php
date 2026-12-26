@@ -48,7 +48,7 @@ class VnpayTest extends OrderTestCase
 
         $url = $this->actingAs($this->user)->post("/orders/{$order->code}/vnpay")->assertRedirect()->headers->get('Location');
 
-        $this->assertStringStartsWith('https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?', $url);
+        $this->assertStringStartsWith('https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html?', $url);
         parse_str(parse_url($url, PHP_URL_QUERY), $query);
         $this->assertSame('38000000', $query['vnp_Amount']);
         $this->assertTrue(app(VnpayService::class)->hasValidSignature($query));
