@@ -10,7 +10,7 @@ Hệ thống dùng SQLite, chia thành 5 nhóm bảng. Sơ đồ đầy đủ �
 | Nhóm | Bảng |
 | --- | --- |
 | Tài khoản | `users`, `vehicles` |
-| Bán hàng | `packages`, `orders`, `order_items`, `payments` |
+| Bán hàng | `categories`, `packages`, `orders`, `order_items`, `payments` |
 | kWh | `user_packages`, `charging_sessions`, `charging_session_deductions` |
 | Bản đồ | `stations`, `junctions`, `roads` |
 | Lịch trình | `trips`, `trip_stops` |
@@ -57,7 +57,7 @@ Các phép thử gửi cùng lúc được chạy thủ công qua HTTP trên má
 
 ## 5. Dữ liệu demo
 
-`php artisan migrate:fresh --seed` tạo lại toàn bộ: 3 gói, 100 trạm, 40 nút giao, 205 đoạn đường, 5 tài khoản, 8 đơn hàng và 6 phiên sạc. Dữ liệu demo đi qua đúng các lớp nghiệp vụ, không ghi thẳng vào bảng.
+`php artisan migrate:fresh --seed` tạo lại toàn bộ: 2 danh mục, 3 gói, 100 trạm, 40 nút giao, 205 đoạn đường, 5 tài khoản, 8 đơn hàng và 6 phiên sạc. Dữ liệu demo đi qua đúng các lớp nghiệp vụ, không ghi thẳng vào bảng.
 
 ## 6. Giới hạn
 
