@@ -11,10 +11,12 @@
 --}}
 @php
     // Liên kết chỉ hiện khi trang đã có, nên phần nào chưa merge thì không gây lỗi 404.
+    $isCustomer = auth()->check() && auth()->user()->role !== 'admin';
     $links = collect([
         ['label' => 'Gói sạc', 'route' => 'packages.index', 'group' => 'packages.*'],
         ['label' => 'Bản đồ trạm', 'route' => 'stations.index', 'group' => 'stations.*'],
         ['label' => 'Lịch trình', 'route' => 'trip-planner', 'group' => 'trip-planner*'],
+        ...($isCustomer ? [['label' => 'Gói của tôi', 'route' => 'my-packages', 'group' => 'my-packages']] : []),
     ])->filter(fn ($link) => Route::has($link['route']))->map(fn ($link) => [
         'label' => $link['label'],
         'url' => route($link['route']),
@@ -61,7 +63,7 @@
             </div>
 
             {{-- Giỏ hàng, chỉ khách đã đăng nhập mới có --}}
-            @if (auth()->check() && auth()->user()->role !== 'admin')
+            @if ($isCustomer)
                 @php($cartCount = app(\App\Services\Shop\Cart::class)->count())
                 <a href="{{ route('cart.index') }}" class="ml-auto flex items-center gap-1.5 rounded-lg px-2 py-2 hover:bg-white/10 transition md:order-last" aria-label="Giỏ hàng, {{ $cartCount }} gói">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
