@@ -14,6 +14,9 @@ Route::get('/register', function () {
     return view('auth.register');
 })->name('register');
 
+// Gói sạc, đơn hàng, API cho core (Mai)
+require __DIR__.'/internal.php';
+
 Route::get('/account', function () {
     return view('account.index');
 })->name('account');
