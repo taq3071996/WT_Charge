@@ -23,6 +23,7 @@ Route::prefix('api/internal')->withoutMiddleware('web')->middleware(ForceJson::c
 
 // 2. API gói sạc, ai cũng xem được.
 Route::prefix('api')->middleware(ForceJson::class)->group(function () {
+    Route::get('categories', [PackageController::class, 'categories']);
     Route::get('packages', [PackageController::class, 'index']);
     Route::get('packages/suggest', [PackageController::class, 'suggest']);
     Route::get('packages/{id}', [PackageController::class, 'show'])->whereNumber('id');
