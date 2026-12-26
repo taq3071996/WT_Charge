@@ -46,6 +46,12 @@
         <x-card>
             <p class="text-sm text-slate-600">Giá gói</p>
             <p class="text-3xl font-bold text-slate-900">{{ Format::money($package->price) }}</p>
+            <form method="POST" action="{{ route('cart.store') }}" class="mt-5 space-y-5">
+                @csrf
+                <input type="hidden" name="package_id" value="{{ $package->id }}">
+                <x-input name="quantity" type="number" label="Số lượng" value="1" min="1" :max="\App\Services\Shop\Cart::MAX_QUANTITY" required />
+                <x-button type="submit" class="w-full">Thêm vào giỏ</x-button>
+            </form>
         </x-card>
     </div>
 @endsection

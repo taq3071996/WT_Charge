@@ -60,6 +60,17 @@
                 @endauth
             </div>
 
+            {{-- Giỏ hàng, chỉ khách đã đăng nhập mới có --}}
+            @if (auth()->check() && auth()->user()->role !== 'admin')
+                @php($cartCount = app(\App\Services\Shop\Cart::class)->count())
+                <a href="{{ route('cart.index') }}" class="ml-auto flex items-center gap-1.5 rounded-lg px-2 py-2 hover:bg-white/10 transition md:order-last" aria-label="Giỏ hàng, {{ $cartCount }} gói">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l2.4 12h10.8L20 7H6M9 20h.01M17 20h.01"/>
+                    </svg>
+                    <span class="min-w-5 rounded-full bg-accent px-1.5 text-center text-xs font-bold leading-5 text-slate-900">{{ $cartCount }}</span>
+                </a>
+            @endif
+
             {{-- Menu trên điện thoại: thẻ <details> tự đóng mở, không cần JavaScript --}}
             <details class="md:hidden group">
                 <summary class="list-none [&::-webkit-details-marker]:hidden p-2 -mr-2 rounded-lg cursor-pointer hover:bg-white/10" aria-label="Menu">
