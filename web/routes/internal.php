@@ -5,9 +5,11 @@
  * Được nạp từ web.php bằng: require __DIR__.'/internal.php';
  */
 
+use App\Http\Controllers\Order\ChargingSimulatorController;
 use App\Http\Controllers\Order\InternalController;
 use App\Http\Controllers\Order\OrderController;
 use App\Http\Controllers\Order\PackageController;
+use App\Http\Controllers\Order\VnpayController;
 use App\Http\Middleware\ForceJson;
 use App\Http\Middleware\VerifyInternalKey;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +24,7 @@ Route::prefix('api/internal')->withoutMiddleware('web')->middleware(ForceJson::c
 
 // 2. API gói sạc, ai cũng xem được.
 Route::prefix('api')->middleware(ForceJson::class)->group(function () {
+    Route::get('categories', [PackageController::class, 'categories']);
     Route::get('packages', [PackageController::class, 'index']);
     Route::get('packages/suggest', [PackageController::class, 'suggest']);
     Route::get('packages/{id}', [PackageController::class, 'show'])->whereNumber('id');
@@ -38,3 +41,14 @@ Route::prefix('api')->middleware(ForceJson::class)->group(function () {
         Route::get('my/charging-sessions', [OrderController::class, 'mySessions']);
     });
 });
+
+// 4. Trang có nút "mô phỏng phiên sạc".
+Route::middleware('auth')->group(function () {
+    Route::get('demo/charging', [ChargingSimulatorController::class, 'show'])->name('charging.simulate');
+    Route::post('demo/charging', [ChargingSimulatorController::class, 'store'])->name('charging.simulate.store');
+});
+
+// 5. VNPay sandbox. IPN do máy chủ VNPay gọi nên không có phiên đăng nhập; bảo vệ bằng chữ ký.
+Route::post('orders/{order}/vnpay', [VnpayController::class, 'pay'])->middleware('auth')->name('vnpay.pay');
+Route::get('payments/vnpay/return', [VnpayController::class, 'return'])->name('vnpay.return');
+Route::get('payments/vnpay/ipn', [VnpayController::class, 'ipn'])->withoutMiddleware('web')->name('vnpay.ipn');

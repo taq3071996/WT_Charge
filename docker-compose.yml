@@ -1,0 +1,29 @@
+# Chạy web WT Charge bằng một lệnh: docker compose up -d --build
+# Mở http://localhost:8000
+name: wt-charge
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: wt-charge-web
+    ports:
+      # Chỉ mở trên máy mình. Cổng 8000 bị chiếm thì đặt WEB_PORT=8001.
+      - "127.0.0.1:${WEB_PORT:-8000}:8000"
+    environment:
+      WEB_PORT: ${WEB_PORT:-8000}
+      # Xử lý nhiều yêu cầu cùng lúc
+      PHP_CLI_SERVER_WORKERS: 4
+    volumes:
+      - web_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8000/up"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+volumes:
+  web_data:

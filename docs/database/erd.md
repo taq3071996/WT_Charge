@@ -11,6 +11,7 @@ erDiagram
     users ||--o{ trips : "lưu"
     orders ||--|{ order_items : "gồm"
     orders ||--o{ payments : "thanh toán"
+    categories |o--o{ packages : "nhóm"
     packages ||--o{ order_items : "được mua"
     packages ||--o{ user_packages : "loại gói"
     packages |o--o{ trips : "gợi ý"
@@ -34,8 +35,14 @@ erDiagram
         decimal battery_kwh
         decimal consumption_kwh_per_100km
     }
+    categories {
+        bigint id PK
+        string slug UK
+        string name
+    }
     packages {
         bigint id PK
+        bigint category_id FK
         string code UK
         decimal kwh
         bigint price "đồng"
@@ -65,8 +72,11 @@ erDiagram
         bigint id PK
         bigint order_id FK
         string transaction_ref UK
-        string status "pending, success, failed"
+        string method "test, vnpay"
+        string status "pending, success, failed, refund_needed"
         bigint amount "đồng"
+        string gateway_transaction_no
+        string gateway_response_code
     }
     user_packages {
         bigint id PK

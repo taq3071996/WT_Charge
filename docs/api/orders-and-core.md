@@ -49,9 +49,17 @@ Trả về 200:
 
 | API | Kết quả |
 | --- | --- |
-| `GET /api/packages` | Các gói đang bán. Lọc: `min_kwh`, `max_kwh`, `min_price`, `max_price`, `min_days`. Sắp xếp: `sort=price`, `-price`, `kwh`, `-kwh` |
+| `GET /api/packages` | Các gói đang bán. Từ khóa: `q` (không cần dấu). Lọc: `category`, `min_kwh`, `max_kwh`, `min_price`, `max_price`, `min_days`, `max_unit_price`. Sắp xếp: `sort=price`, `-price`, `kwh`, `-kwh`, `-validity_days` |
+| `GET /api/categories` | Các danh mục gói |
 | `GET /api/packages/{id}` | Một gói |
 | `GET /api/packages/suggest?kwh=20` | Gói nhỏ nhất đủ dùng, `null` nếu không gói nào đủ |
+
+Trang danh sách gói (Blade) có thể gọi thẳng, không cần qua API:
+
+```php
+$filters = $request->validate(PackageSearch::rules());
+$packages = PackageSearch::query($filters)->get();
+```
 
 ## 3. API đơn hàng (Tài), cần đăng nhập
 
@@ -68,3 +76,26 @@ Trả về 200:
 Gọi từ JavaScript cần hai header: `Accept: application/json` và `X-CSRF-TOKEN: {{ csrf_token() }}`. Trong controller Blade, có thể gọi thẳng `OrderService` và `PaymentService` thay cho API.
 
 Giá luôn tính lại từ CSDL. Tài khoản `admin` không đặt hàng được, theo bảng phân quyền.
+
+## 4. VNPay sandbox
+
+| Địa chỉ | Việc |
+| --- | --- |
+| `POST /orders/{code}/vnpay` (`route('vnpay.pay', $order)`) | Khách đăng nhập gọi, chuyển sang trang VNPay |
+| `GET /payments/vnpay/return` | Trình duyệt của khách quay về, rồi chuyển tới trang đơn hàng |
+| `GET /payments/vnpay/ipn` | Máy chủ VNPay báo kết quả, trả `RspCode` theo quy định của VNPay |
+
+Dành cho giao diện của Tài. Nút trên trang đơn hàng đang chờ thanh toán:
+
+```blade
+<form method="POST" action="{{ route('vnpay.pay', $order) }}">
+    @csrf
+    <x-button type="submit" class="w-full">Thanh toán qua VNPay</x-button>
+</form>
+```
+
+Hoặc trong controller, ngay sau khi tạo đơn: `return redirect()->away($vnpay->start($order, $request->ip()));` với `$vnpay` là `VnpayService`. `$vnpay->isConfigured()` cho biết có nên hiện nút hay không.
+
+Cấu hình trong `web/.env`: `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`. Trên máy cá nhân đặt `VNPAY_CONFIRM_ON_RETURN=true`, vì VNPay không gọi IPN tới localhost được. Khi có địa chỉ công khai thì đặt `false`.
+
+Giao dịch có trạng thái `refund_needed` là khách đã trả tiền nhưng đơn đã hủy hoặc đã trả trước đó. Quản trị viên cần xem và hoàn tiền.
