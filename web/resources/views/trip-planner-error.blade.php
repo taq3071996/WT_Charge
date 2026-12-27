@@ -298,7 +298,7 @@
                 </div>
             @endif
 
-            <a href="{{ route('trip-planner', array_filter(compact('start', 'destination', 'vehicle', 'battery'), 'strlen')) }}"
+            <a href="{{ route('trip-planner', array_filter($input, 'is_scalar')) }}"
                class="btn btn-full">
                 Nhập lại thông tin
             </a>
