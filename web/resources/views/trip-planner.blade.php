@@ -63,6 +63,69 @@
         border-color: #0123a1;
     }
 
+    .place-picker {
+        position: relative;
+    }
+
+    .place-list {
+        position: absolute;
+        z-index: 10;
+        top: 100%;
+        left: 0;
+        right: 0;
+        max-height: 320px;
+        overflow-y: auto;
+        margin: 4px 0 0;
+        padding: 4px;
+        list-style: none;
+        background: white;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15);
+    }
+
+    .place-list li {
+        padding: 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .place-list li:hover,
+    .place-list li[aria-selected="true"] {
+        background: #e8edff;
+    }
+
+    .place-list strong,
+    .place-list span {
+        display: block;
+    }
+
+    .place-list span {
+        margin-top: 2px;
+        color: #6b7280;
+        font-size: 13px;
+    }
+
+    form .location-button {
+        width: auto;
+        margin-top: 8px;
+        padding: 8px 12px;
+        background: white;
+        color: #0123a1;
+        border: 1px solid #0123a1;
+        font-size: 14px;
+    }
+
+    form .location-button:hover {
+        background: #e8edff;
+    }
+
+    .hint:empty {
+        display: none;
+    }
+
     .hint {
         display: block;
         margin-top: 6px;
@@ -97,36 +160,37 @@
 
         <div>
             <label for="start">Điểm xuất phát</label>
-            <select id="start" name="start" required>
-                <option value="">-- Chọn điểm xuất phát --</option>
-
-                @foreach(config('trip_locations') as $region => $places)
-                    <optgroup label="{{ $region }}">
-                        @foreach($places as $name => $position)
-                            <option value="{{ $name }}" @selected(request('start') === $name)>
-                                {{ $name }}
-                            </option>
-                        @endforeach
-                    </optgroup>
-                @endforeach
-            </select>
+            <div class="place-picker">
+                <input type="text" id="start" name="start"
+                       value="{{ request()->string('start') }}"
+                       placeholder="Nhập địa chỉ hoặc thành phố"
+                       maxlength="150" autocomplete="off" required
+                       role="combobox" aria-autocomplete="list" aria-expanded="false"
+                       aria-controls="start_list" aria-describedby="start_status">
+                <ul id="start_list" class="place-list" role="listbox" hidden></ul>
+            </div>
+            <input type="hidden" id="start_lat" name="start_lat" value="{{ request()->string('start_lat') }}">
+            <input type="hidden" id="start_lng" name="start_lng" value="{{ request()->string('start_lng') }}">
+            <button type="button" id="current-location" class="location-button">
+                Dùng vị trí hiện tại
+            </button>
+            <small id="start_status" class="hint" role="status"></small>
         </div>
 
         <div>
             <label for="destination">Điểm đến</label>
-            <select id="destination" name="destination" required>
-                <option value="">-- Chọn điểm đến --</option>
-
-                @foreach(config('trip_locations') as $region => $places)
-                    <optgroup label="{{ $region }}">
-                        @foreach($places as $name => $position)
-                            <option value="{{ $name }}" @selected(request('destination') === $name)>
-                                {{ $name }}
-                            </option>
-                        @endforeach
-                    </optgroup>
-                @endforeach
-            </select>
+            <div class="place-picker">
+                <input type="text" id="destination" name="destination"
+                       value="{{ request()->string('destination') }}"
+                       placeholder="Nhập địa chỉ hoặc thành phố"
+                       maxlength="150" autocomplete="off" required
+                       role="combobox" aria-autocomplete="list" aria-expanded="false"
+                       aria-controls="destination_list" aria-describedby="destination_status">
+                <ul id="destination_list" class="place-list" role="listbox" hidden></ul>
+            </div>
+            <input type="hidden" id="destination_lat" name="destination_lat" value="{{ request()->string('destination_lat') }}">
+            <input type="hidden" id="destination_lng" name="destination_lng" value="{{ request()->string('destination_lng') }}">
+            <small id="destination_status" class="hint" role="status"></small>
         </div>
 
         <div>
@@ -174,20 +238,57 @@
 
         <button type="submit">Lập kế hoạch</button>
 
+        <small class="hint">
+            Gợi ý địa chỉ từ <a href="https://photon.komoot.io" rel="noopener" target="_blank">Photon</a>,
+            dữ liệu &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap</a>.
+            Số nhà có thể chỉ tìm được tới tên đường.
+        </small>
+
     </form>
 
+    @php
+        $cities = collect(config('trip_locations'))->collapse()
+            ->map(fn ($position, $name) => ['name' => $name, 'lat' => $position[0], 'lng' => $position[1]])
+            ->values();
+    @endphp
+
+    <script src="{{ asset('js/place-picker.js') }}?v={{ filemtime(public_path('js/place-picker.js')) }}"></script>
+
     <script>
+        const cities = @json($cities);
+        const placesUrl = @json(route('trip-planner.places'));
+
+        const pickers = ['start', 'destination'].map(function (id) {
+            const input = document.getElementById(id);
+
+            return { input: input, picker: setupPlacePicker(input, cities, placesUrl) };
+        });
+
+        setupCurrentLocation(document.getElementById('current-location'), pickers[0].picker);
+
+        document.querySelector('#trip-form [type="submit"]').addEventListener('click', function () {
+            pickers.forEach(function (item) {
+                if (item.input.value.trim() !== '') {
+                    item.input.setCustomValidity(item.picker.isChosen()
+                        ? ''
+                        : 'Vui lòng chọn một địa chỉ trong danh sách gợi ý.');
+                }
+            });
+        });
+
         const form = document.getElementById('trip-form');
 
         const requiredMessages = {
-            start: 'Vui lòng chọn điểm xuất phát.',
-            destination: 'Vui lòng chọn điểm đến.',
+            start: 'Vui lòng nhập điểm xuất phát.',
+            destination: 'Vui lòng nhập điểm đến.',
             vehicle: 'Vui lòng chọn mẫu xe điện.',
             battery: 'Vui lòng nhập mức pin hiện tại.'
         };
 
         function validateField(field) {
-            field.setCustomValidity('');
+            if (field.validity.customError) {
+                return;
+            }
 
             if (field.validity.badInput) {
                 field.setCustomValidity(

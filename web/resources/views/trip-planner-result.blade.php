@@ -623,6 +623,14 @@
         </div>
     @endunless
 
+    @if ($trip['feasible'] && $roughPlaces)
+        <div class="demo-note">
+            <strong>Ước tính thô:</strong>
+            {{ implode(' và ', $roughPlaces) }} nằm xa mạng lưới đường của dự án,
+            nên quãng đường và thời gian ở đoạn này có thể lệch nhiều.
+        </div>
+    @endif
+
     <div class="top-layout">
 
         <!-- Trip information -->

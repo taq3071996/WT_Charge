@@ -336,7 +336,7 @@ class TripPlannerTest extends TestCase
 
         $response->assertStatus(422);
         $response->assertDontSee('quá dài');
-        $response->assertSee('Vui lòng chọn trong danh sách.');
+        $response->assertSee('Vui lòng chọn một địa chỉ trong danh sách gợi ý.');
     }
 
     public function test_destination_with_exactly_150_characters_is_not_too_long(): void
@@ -349,7 +349,7 @@ class TripPlannerTest extends TestCase
 
         $response->assertStatus(422);
         $response->assertDontSee('quá dài');
-        $response->assertSee('Vui lòng chọn trong danh sách.');
+        $response->assertSee('Vui lòng chọn một địa chỉ trong danh sách gợi ý.');
     }
         public function test_all_supported_vehicles_are_accepted(): void
     {

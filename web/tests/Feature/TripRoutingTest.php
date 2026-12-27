@@ -98,7 +98,7 @@ class TripRoutingTest extends TestCase
     {
         $this->trip(['start' => 'hồ chí  minh', 'destination' => 'da lat'])->assertOk()->assertSee('value="TP Hồ Chí Minh"', false);
         $this->trip(['start' => 'Hồ Chí Minh', 'destination' => 'TP Hồ Chí Minh'])->assertStatus(422)->assertSee('Điểm đến phải khác điểm xuất phát.');
-        $this->trip(['start' => 'Paris'])->assertStatus(422)->assertSee('chưa được hỗ trợ');
+        $this->trip(['start' => 'Paris'])->assertStatus(422)->assertSee('Vui lòng chọn một địa chỉ trong danh sách gợi ý.');
     }
 
     public function test_user_can_plan_with_own_vehicle_and_save(): void

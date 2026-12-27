@@ -18,6 +18,9 @@ class RoadMap
     /** Tốc độ giả định trên đoạn nối, chủ yếu là đường nội thành. */
     private const LINK_SPEED_KMH = 40;
 
+    /** Hai điểm cách nhau không quá số km này (chim bay) thì được nối thẳng. */
+    private const DIRECT_KM = 30;
+
     public Graph $graph;
 
     /** @var array<string, array{name: string, lat: float, lng: float}> */
@@ -68,6 +71,29 @@ class RoadMap
         }
 
         $this->points[$code] = ['name' => $name, 'lat' => $lat, 'lng' => $lng];
+    }
+
+    /**
+     * Nối thẳng hai điểm gần nhau, để chuyến trong cùng thành phố
+     * không phải vòng qua một trạm hay nút giao.
+     */
+    public function linkIfNear(string $a, string $b): void
+    {
+        $km = self::straightKm($this->points[$a]['lat'], $this->points[$a]['lng'], $this->points[$b]['lat'], $this->points[$b]['lng']);
+
+        if ($km <= self::DIRECT_KM) {
+            $km *= self::DETOUR;
+            $this->graph->addRoad($a, $b, $km, $km / self::LINK_SPEED_KMH * 60);
+        }
+    }
+
+    /** Khoảng cách chim bay từ một vị trí tới đỉnh gần nhất của mạng lưới. */
+    public function kmToNetwork(float $lat, float $lng): float
+    {
+        return min([INF, ...array_map(
+            fn (array $node) => self::straightKm($lat, $lng, $node['lat'], $node['lng']),
+            array_values($this->network)
+        )]);
     }
 
     /** Khoảng cách đường chim bay (công thức Haversine). */

@@ -2,6 +2,11 @@
 
 return [
 
+    // Dịch vụ gợi ý địa chỉ (OpenStreetMap), không cần khóa.
+    'photon' => [
+        'url' => env('PHOTON_URL', 'https://photon.komoot.io/api/'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services
