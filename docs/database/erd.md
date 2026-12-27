@@ -72,8 +72,11 @@ erDiagram
         bigint id PK
         bigint order_id FK
         string transaction_ref UK
-        string status "pending, success, failed"
+        string method "test, vnpay"
+        string status "pending, success, failed, refund_needed"
         bigint amount "đồng"
+        string gateway_transaction_no
+        string gateway_response_code
     }
     user_packages {
         bigint id PK
