@@ -63,6 +63,14 @@
         border-color: #0123a1;
     }
 
+    .hint {
+        display: block;
+        margin-top: 6px;
+        color: #6b7280;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
     button {
         width: 100%;
         padding: 14px;
@@ -89,27 +97,13 @@
 
         <div>
             <label for="start">Điểm xuất phát</label>
-            <input type="text" id="start" name="start"
-                   placeholder="Nhập điểm xuất phát"
-                   maxlength="150" required>
-        </div>
+            <select id="start" name="start" required>
+                <option value="">-- Chọn điểm xuất phát --</option>
 
-        <div>
-            <label for="destination">Điểm đến</label>
-            <input type="text" id="destination" name="destination"
-                   placeholder="Nhập điểm đến"
-                   maxlength="150" required>
-        </div>
-
-        <div>
-            <label for="vehicle">Loại xe điện</label>
-            <select id="vehicle" name="vehicle" required>
-                <option value="">-- Chọn loại xe điện --</option>
-
-                @foreach(config('trip_vehicles') as $brand => $models)
-                    <optgroup label="{{ $brand }}">
-                        @foreach($models as $code => $name)
-                            <option value="{{ $code }}">
+                @foreach(config('trip_locations') as $region => $places)
+                    <optgroup label="{{ $region }}">
+                        @foreach($places as $name => $position)
+                            <option value="{{ $name }}" @selected(request('start') === $name)>
                                 {{ $name }}
                             </option>
                         @endforeach
@@ -119,10 +113,63 @@
         </div>
 
         <div>
+            <label for="destination">Điểm đến</label>
+            <select id="destination" name="destination" required>
+                <option value="">-- Chọn điểm đến --</option>
+
+                @foreach(config('trip_locations') as $region => $places)
+                    <optgroup label="{{ $region }}">
+                        @foreach($places as $name => $position)
+                            <option value="{{ $name }}" @selected(request('destination') === $name)>
+                                {{ $name }}
+                            </option>
+                        @endforeach
+                    </optgroup>
+                @endforeach
+            </select>
+        </div>
+
+        <div>
+            <label for="vehicle">Loại xe điện</label>
+            <select id="vehicle" name="vehicle" required>
+                <option value="">-- Chọn loại xe điện --</option>
+
+                @if($myVehicles)
+                    <optgroup label="Xe của tôi">
+                        @foreach($myVehicles as $code => $vehicle)
+                            <option value="{{ $code }}" @selected(request('vehicle') === $code)>
+                                {{ $vehicle['name'] }} ({{ $vehicle['battery_kwh'] }} kWh)
+                            </option>
+                        @endforeach
+                    </optgroup>
+                @endif
+
+                @foreach(config('trip_vehicles') as $brand => $models)
+                    <optgroup label="{{ $brand }}">
+                        @foreach($models as $code => $name)
+                            <option value="{{ $code }}" @selected(request('vehicle') === $code)>
+                                {{ $name }}
+                            </option>
+                        @endforeach
+                    </optgroup>
+                @endforeach
+            </select>
+            <small class="hint">
+                @auth
+                    Thêm xe ở trang <a href="{{ url('/account') }}">Xe của tôi</a> để tính theo đúng thông số xe của bạn.
+                @else
+                    Mẫu xe có sẵn dùng thông số tham khảo. Đăng nhập để dùng xe của bạn.
+                @endauth
+            </small>
+        </div>
+
+        <div>
             <label for="battery">Mức pin hiện tại (%)</label>
             <input type="number" id="battery" name="battery"
                    min="0" max="100" step="1"
+                   value="{{ request('battery') }}"
                    placeholder="Nhập mức pin" required>
+            <small class="hint">Xem % pin trên màn hình xe của bạn. Lịch trình luôn giữ lại 15% pin dự phòng.</small>
         </div>
 
         <button type="submit">Lập kế hoạch</button>
@@ -133,8 +180,8 @@
         const form = document.getElementById('trip-form');
 
         const requiredMessages = {
-            start: 'Vui lòng nhập điểm xuất phát.',
-            destination: 'Vui lòng nhập điểm đến.',
+            start: 'Vui lòng chọn điểm xuất phát.',
+            destination: 'Vui lòng chọn điểm đến.',
             vehicle: 'Vui lòng chọn mẫu xe điện.',
             battery: 'Vui lòng nhập mức pin hiện tại.'
         };
