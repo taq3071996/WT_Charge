@@ -170,3 +170,33 @@ Route::get('/trip-planner/history/{trip}', function (
     ]);
 
 })->middleware('auth')->name('trip-planner.detail');
+Route::post('/trip-planner/save', function (Request $request) {
+
+    $result = $request->session()->get('trip_planner_result');
+
+    if (
+        !is_array($result) ||
+        ($result['is_demo'] ?? true) !== false ||
+        ($result['user_id'] ?? null) !== $request->user()->id ||
+        !is_array($result['data'] ?? null)
+    ) {
+        return redirect()
+            ->route('trip-planner')
+            ->with('error', 'Chưa có kết quả chuyến đi hợp lệ để lưu.');
+    }
+
+    $trip = app(
+        \App\Services\TripPlanner\TripPersistenceService::class
+    )->save(
+        $request->user(),
+        $result['data'],
+        $result['stops'] ?? []
+    );
+
+    $request->session()->forget('trip_planner_result');
+
+    return redirect()
+        ->route('trip-planner.detail', ['trip' => $trip->id])
+        ->with('success', 'Đã lưu chuyến đi thành công.');
+
+})->middleware('auth')->name('trip-planner.save');

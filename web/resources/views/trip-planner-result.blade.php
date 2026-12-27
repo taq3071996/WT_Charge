@@ -442,9 +442,31 @@
 
     <div class="actions">
 
-        <button type="button" disabled>
-            Lưu chuyến đi
-        </button>
+        @php
+    $savedResult = session('trip_planner_result');
+
+    $canSave = auth()->check()
+        && is_array($savedResult)
+        && ($savedResult['is_demo'] ?? true) === false
+        && ($savedResult['user_id'] ?? null) === auth()->id()
+        && is_array($savedResult['data'] ?? null);
+@endphp
+
+        @if($canSave)
+            <form method="POST"
+                action="{{ route('trip-planner.save') }}">
+                @csrf
+
+                <button type="submit">
+                    Lưu chuyến đi
+                </button>
+            </form>
+        @else
+            <button type="button" disabled
+                    title="Chưa có kết quả thực tế để lưu">
+                Lưu chuyến đi
+            </button>
+        @endif
 
         <a href="{{ route('trip-planner.history') }}"
            class="btn btn-outline">
