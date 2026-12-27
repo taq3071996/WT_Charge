@@ -7,6 +7,7 @@
 - **Giai đoạn 1, wireframe cửa hàng (24/12/2026):** dùng AI để tạo wireframe 6 trang cửa hàng (danh sách gói, chi tiết gói, giỏ hàng, đặt hàng, gói của tôi, lịch sử mua) trong `docs/shop/wireframes/`.
 - **Giai đoạn 2, layout và chi tiết gói (26/12/2026):** dùng AI để viết layout chung `web/resources/views/layouts/app.blade.php`, menu máy tính và điện thoại, trang chi tiết gói và test.
 - **Giai đoạn 3, các trang mua gói (26/12/2026):** dùng AI để viết danh sách và bộ lọc gói, gợi ý gói theo số kWh của chuyến đi, giỏ hàng, trang đặt hàng, trang đơn hàng, trang Gói của tôi, trang Lịch sử mua, test và chụp ảnh màn hình.
+
 ## Vũ Thị Ngọc Ánh - Lịch trình và kiểm thử
 
 - **Giai đoạn 1–2 (24–25/12/2026):** dùng AI hỗ trợ hoàn thiện giao diện lịch trình, form nhập thông tin, validation và thông báo lỗi.
