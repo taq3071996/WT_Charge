@@ -889,43 +889,60 @@
     <section class="card">
 
         <div class="section-heading">
-
             <h2>Gợi ý gói sạc phù hợp</h2>
-
-            <span class="map-badge">
-                Minh họa
-            </span>
-
+            <span class="map-badge">Minh họa</span>
         </div>
 
         <div class="package">
 
             <div class="package-info">
 
-                <strong>
-                    Gói sạc đề xuất: 30 kWh
-                </strong>
+                @if ($suggestedPackage)
+
+                    <strong>
+                        Gói sạc đề xuất:
+                        {{ $suggestedPackage->name }}
+                        - {{ $suggestedPackage->kwh }} kWh
+                    </strong>
+
+                    <p>
+                        Giá gói:
+                        {{ number_format($suggestedPackage->price, 0, ',', '.') }} đ
+                    </p>
+
+                    <p>
+                        Hạn sử dụng:
+                        {{ $suggestedPackage->validity_days }} ngày
+                    </p>
+
+                @else
+
+                    <strong>
+                        Chưa có gói sạc phù hợp
+                    </strong>
+
+                    <p>
+                        Không có gói đơn lẻ đang bán
+                        đủ đáp ứng nhu cầu năng lượng.
+                    </p>
+
+                @endif
 
                 <p>
-                    Tổng năng lượng cần sạc thêm: 25 kWh
-                </p>
-
-                <p>
-                    Gói sạc đáp ứng nhu cầu năng lượng
-                    trong ví dụ minh họa.
+                    Tổng năng lượng cần sạc thêm:
+                    {{ $demoChargingNeed }} kWh
                 </p>
 
                 <p class="package-note">
-                    Gợi ý gói theo nhu cầu năng lượng sẽ được
-                    cập nhật khi có kết quả tính toán thực tế.
+                    Nhu cầu năng lượng là dữ liệu minh họa.
+                    Gói sạc được lựa chọn từ dữ liệu cửa hàng
+                    và sẽ cập nhật khi tích hợp thuật toán thực tế.
                 </p>
 
             </div>
 
-            <a
-                href="{{ route('packages.index') }}"
-                class="btn btn-outline"
-            >
+            <a href="{{ route('packages.index', ['need' => $demoChargingNeed]) }}"
+               class="btn btn-outline">
                 Xem gói sạc
             </a>
 

@@ -3,9 +3,12 @@
 namespace Tests\Feature;
 
 use Tests\TestCase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class TripPlannerTest extends TestCase
 {
+    use RefreshDatabase;
+
     private function tripData(array $overrides = []): array
     {
         return array_replace([
@@ -562,8 +565,45 @@ public function test_history_displays_multiple_trips(): void
         $response->assertOk()
             ->assertSee('Xem gói sạc')
             ->assertSee(
-                'href="' . route('packages.index') . '"',
+                'href="' . route('packages.index', ['need' => 25]) . '"',
                 false
             );
+    }
+        public function test_suggests_smallest_active_package(): void
+    {
+        $this->seed(\Database\Seeders\PackageSeeder::class);
+
+        $this->get($this->resultUrl())
+            ->assertOk()
+            ->assertSeeText('Khởi đầu')
+            ->assertSeeText('40 kWh')
+            ->assertSeeText('160.000')
+            ->assertSeeText('30 ngày');
+    }
+
+    public function test_ignores_inactive_charging_package(): void
+    {
+        $this->seed(\Database\Seeders\PackageSeeder::class);
+
+        \App\Models\Package::where('code', 'START40')
+            ->update(['is_active' => false]);
+
+        $this->get($this->resultUrl())
+            ->assertOk()
+            ->assertSeeText('Phổ thông')
+            ->assertSeeText('100 kWh')
+            ->assertDontSeeText('Khởi đầu');
+    }
+
+    public function test_handles_no_suitable_charging_package(): void
+    {
+        $this->seed(\Database\Seeders\PackageSeeder::class);
+
+        \App\Models\Package::query()
+            ->update(['is_active' => false]);
+
+        $this->get($this->resultUrl())
+            ->assertOk()
+            ->assertSeeText('Chưa có gói sạc phù hợp');
     }
 }
