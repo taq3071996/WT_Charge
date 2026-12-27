@@ -1,197 +1,188 @@
+@extends('layouts.app')
 
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thông báo lỗi chuyến đi - WT Charge</title>
+@section('title', 'Thông báo lỗi chuyến đi')
 
+@section('full')
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        .trip-page {
+            /* Tailwind bỏ khoảng cách mặc định của các thẻ này, đặt lại cho nội dung trang. */
+            h1, h2, h3 { font-weight: bold; line-height: 1.3; }
+            h1 { margin: 0 0 20px; font-size: 32px; }
+            h2 { margin: 0 0 16px; font-size: 24px; }
+            h3 { margin: 0 0 12px; font-size: 18px; }
+            p { margin: 12px 0; }
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f5f7fa;
-            color: #1f2937;
-        }
-
-        header {
-            background: white;
-            padding: 20px 5%;
-            color: #0123a1;
-            font-size: 22px;
-            font-weight: bold;
-        }
-
-        main {
-            max-width: 1200px;
-            margin: auto;
-            padding: 24px;
-        }
-
-        h1 {
-            font-size: 26px;
-            color: #0123a1;
-        }
-
-        h2 {
-            font-size: 20px;
-            margin-top: 0;
-        }
-
-        .top-layout {
-            display: grid;
-            grid-template-columns: 320px 1fr;
-            gap: 20px;
-        }
-
-        .card {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
-            border: 1px solid #e5e7eb;
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 6px;
-            font-size: 14px;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 10px;
-            margin-bottom: 15px;
-            border: 1px solid #d1d5db;
-            border-radius: 6px;
-            background: white;
-        }
-
-        input.is-invalid {
-            border: 1px solid #dc2626;
-            background: #fef2f2;
-            margin-bottom: 6px;
-        }
-
-        .error-message {
-            color: #dc2626;
-            font-size: 13px;
-            margin-bottom: 15px;
-            line-height: 1.5;
-        }
-
-        button, .btn {
-            display: inline-block;
-            background: #ff8b26;
-            color: #111827;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 6px;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            text-align: center;
-        }
-
-        button:hover, .btn:hover {
-            background: #f57b15;
-        }
-
-        button:disabled {
-            background: #d1d5db;
-            color: #6b7280;
-            cursor: not-allowed;
-        }
-
-        .btn-full {
-            width: 100%;
-        }
-
-        .btn-outline {
-            background: white;
-            color: #0123a1;
-            border: 1px solid #0123a1;
-        }
-
-        .btn-outline:hover {
-            background: #e8edff;
-        }
-
-        .map {
-            background: #e5e7eb;
-            border-radius: 12px;
-            padding: 15px;
-            margin-bottom: 20px;
-            min-height: 350px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #6b7280;
-        }
-
-        .summary {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .stat {
-            background: white;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            padding: 20px;
-            text-align: center;
-        }
-
-        .stat span {
-            display: block;
-            color: #6b7280;
-            font-size: 14px;
-            margin-bottom: 8px;
-        }
-
-        .stat strong {
-            color: #0123a1;
-            font-size: 24px;
-        }
-
-        .empty-state {
-            text-align: center;
-            color: #6b7280;
-            padding: 25px;
-            font-size: 14px;
-        }
-
-        .actions {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        @media (max-width: 768px) {
-            .top-layout {
-                grid-template-columns: 1fr;
+            & {
+                margin: 0;
+                color: #1f2937;
             }
 
-            .summary {
-                grid-template-columns: 1fr 1fr;
+            & {
+                max-width: 72rem;
+                margin: auto;
+                padding: 24px;
+            }
+
+            h1 {
+                font-size: 26px;
+                color: #0123a1;
+            }
+
+            h2 {
+                font-size: 20px;
+                margin-top: 0;
+            }
+
+            .top-layout {
+                display: grid;
+                grid-template-columns: 320px 1fr;
+                gap: 20px;
+            }
+
+            .card {
+                background: white;
+                border-radius: 12px;
+                padding: 20px;
+                border: 1px solid #e5e7eb;
+                margin-bottom: 20px;
+            }
+
+            label {
+                display: block;
+                font-weight: 600;
+                margin-bottom: 6px;
+                font-size: 14px;
+            }
+
+            input, select {
+                width: 100%;
+                padding: 10px;
+                margin-bottom: 15px;
+                border: 1px solid #d1d5db;
+                border-radius: 6px;
+                background: white;
+            }
+
+            input.is-invalid {
+                border: 1px solid #dc2626;
+                background: #fef2f2;
+                margin-bottom: 6px;
+            }
+
+            .error-message {
+                color: #dc2626;
+                font-size: 13px;
+                margin-bottom: 15px;
+                line-height: 1.5;
+            }
+
+            button, .btn {
+                display: inline-block;
+                background: #ff8b26;
+                color: #111827;
+                padding: 12px 20px;
+                border: none;
+                border-radius: 6px;
+                text-decoration: none;
+                font-size: 14px;
+                font-weight: bold;
+                cursor: pointer;
+                text-align: center;
+            }
+
+            button:hover, .btn:hover {
+                background: #f57b15;
+            }
+
+            button:disabled {
+                background: #d1d5db;
+                color: #6b7280;
+                cursor: not-allowed;
+            }
+
+            .btn-full {
+                width: 100%;
+            }
+
+            .btn-outline {
+                background: white;
+                color: #0123a1;
+                border: 1px solid #0123a1;
+            }
+
+            .btn-outline:hover {
+                background: #e8edff;
             }
 
             .map {
-                min-height: 250px;
+                background: #e5e7eb;
+                border-radius: 12px;
+                padding: 15px;
+                margin-bottom: 20px;
+                min-height: 350px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #6b7280;
+            }
+
+            .summary {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 15px;
+                margin-bottom: 20px;
+            }
+
+            .stat {
+                background: white;
+                border: 1px solid #e5e7eb;
+                border-radius: 8px;
+                padding: 20px;
+                text-align: center;
+            }
+
+            .stat span {
+                display: block;
+                color: #6b7280;
+                font-size: 14px;
+                margin-bottom: 8px;
+            }
+
+            .stat strong {
+                color: #0123a1;
+                font-size: 24px;
+            }
+
+            .empty-state {
+                text-align: center;
+                color: #6b7280;
+                padding: 25px;
+                font-size: 14px;
+            }
+
+            .actions {
+                display: flex;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+            @media (max-width: 768px) {
+                .top-layout {
+                    grid-template-columns: 1fr;
+                }
+
+                .summary {
+                    grid-template-columns: 1fr 1fr;
+                }
+
+                .map {
+                    min-height: 250px;
+                }
             }
         }
     </style>
-</head>
 
-<body>
+<div class="trip-page">
 
 @php
     $input = $input ?? request()->only([
@@ -219,10 +210,6 @@
     $battery = is_scalar($input['battery'] ?? null)
         ? $input['battery'] : '';
 @endphp
-
-<header>WT Charge</header>
-
-<main>
 
     <h1>Lập kế hoạch chuyến đi</h1>
 
@@ -373,8 +360,5 @@
         </a>
 
     </div>
-
-</main>
-
-</body>
-</html>
+</div>
+@endsection

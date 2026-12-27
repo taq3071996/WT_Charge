@@ -283,6 +283,6 @@ Route::post('/trip-planner/save', function (Request $request) {
 
     return redirect()
         ->route('trip-planner.detail', ['trip' => $trip->id])
-        ->with('success', 'Đã lưu chuyến đi thành công.');
+        ->with('ok', 'Đã lưu chuyến đi thành công.');
 
 })->middleware('auth')->name('trip-planner.save');

@@ -1,158 +1,159 @@
+@extends('layouts.app')
 
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lập kế hoạch chuyến đi - WT Charge</title>
-<style>
-    * {
-        box-sizing: border-box;
-    }
+@section('title', 'Lập kế hoạch chuyến đi')
 
-    body {
-        font-family: Arial, sans-serif;
-        background-color: #f5f7fa;
-        margin: 0;
-        padding: 40px 20px;
-        color: #1f2937;
-    }
+@section('full')
+    <style>
+        .trip-page {
+            /* Tailwind bỏ khoảng cách mặc định của các thẻ này, đặt lại cho nội dung trang. */
+            h1, h2, h3 { font-weight: bold; line-height: 1.3; }
+            h1 { margin: 0 0 20px; font-size: 32px; }
+            h2 { margin: 0 0 16px; font-size: 24px; }
+            h3 { margin: 0 0 12px; font-size: 18px; }
+            p { margin: 12px 0; }
 
-    h1 {
-        text-align: center;
-        color: #0123a1;
-        margin-bottom: 10px;
-    }
+            & {
+                margin: 0;
+                padding: 40px 20px;
+                color: #1f2937;
+            }
 
-    p {
-        text-align: center;
-        color: #6b7280;
-        margin-bottom: 30px;
-    }
+            h1 {
+                text-align: center;
+                color: #0123a1;
+                margin-bottom: 10px;
+            }
 
-    form {
-        max-width: 480px;
-        margin: 0 auto;
-        padding: 30px;
-        background: white;
-        border-radius: 16px;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-    }
+            p {
+                text-align: center;
+                color: #6b7280;
+                margin-bottom: 30px;
+            }
 
-    form div {
-        margin-bottom: 20px;
-    }
+            form {
+                max-width: 480px;
+                margin: 0 auto;
+                padding: 30px;
+                background: white;
+                border-radius: 16px;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            }
 
-    label {
-        display: block;
-        font-weight: 600;
-        margin-bottom: 8px;
-    }
+            form div {
+                margin-bottom: 20px;
+            }
 
-    input, select {
-        width: 100%;
-        padding: 12px;
-        border: 1px solid #d1d5db;
-        border-radius: 8px;
-        font-size: 15px;
-        background: white;
-    }
+            label {
+                display: block;
+                font-weight: 600;
+                margin-bottom: 8px;
+            }
 
-    input:focus, select:focus {
-        outline: 2px solid #0123a1;
-        border-color: #0123a1;
-    }
+            input, select {
+                width: 100%;
+                padding: 12px;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                font-size: 15px;
+                background: white;
+            }
 
-    form .place-picker {
-        position: relative;
-        margin-bottom: 0;
-    }
+            input:focus, select:focus {
+                outline: 2px solid #0123a1;
+                border-color: #0123a1;
+            }
 
-    .place-list {
-        position: absolute;
-        z-index: 10;
-        top: 100%;
-        left: 0;
-        right: 0;
-        max-height: 320px;
-        overflow-y: auto;
-        margin: 4px 0 0;
-        padding: 4px;
-        list-style: none;
-        background: white;
-        border: 1px solid #d1d5db;
-        border-radius: 8px;
-        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15);
-    }
+            form .place-picker {
+                position: relative;
+                margin-bottom: 0;
+            }
 
-    .place-list li {
-        padding: 10px;
-        border-radius: 6px;
-        cursor: pointer;
-        font-size: 14px;
-        overflow-wrap: anywhere;
-    }
+            .place-list {
+                position: absolute;
+                z-index: 10;
+                top: 100%;
+                left: 0;
+                right: 0;
+                max-height: 320px;
+                overflow-y: auto;
+                margin: 4px 0 0;
+                padding: 4px;
+                list-style: none;
+                background: white;
+                border: 1px solid #d1d5db;
+                border-radius: 8px;
+                box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15);
+            }
 
-    .place-list li:hover,
-    .place-list li[aria-selected="true"] {
-        background: #e8edff;
-    }
+            .place-list li {
+                padding: 10px;
+                border-radius: 6px;
+                cursor: pointer;
+                font-size: 14px;
+                overflow-wrap: anywhere;
+            }
 
-    .place-list strong,
-    .place-list span {
-        display: block;
-    }
+            .place-list li:hover,
+            .place-list li[aria-selected="true"] {
+                background: #e8edff;
+            }
 
-    .place-list span {
-        margin-top: 2px;
-        color: #6b7280;
-        font-size: 13px;
-    }
+            .place-list strong,
+            .place-list span {
+                display: block;
+            }
 
-    form .location-button {
-        width: auto;
-        margin-top: 8px;
-        padding: 8px 12px;
-        background: white;
-        color: #0123a1;
-        border: 1px solid #0123a1;
-        font-size: 14px;
-    }
+            .place-list span {
+                margin-top: 2px;
+                color: #6b7280;
+                font-size: 13px;
+            }
 
-    form .location-button:hover {
-        background: #e8edff;
-    }
+            form .location-button {
+                width: auto;
+                margin-top: 8px;
+                padding: 8px 12px;
+                background: white;
+                color: #0123a1;
+                border: 1px solid #0123a1;
+                font-size: 14px;
+            }
 
-    .hint:empty {
-        display: none;
-    }
+            form .location-button:hover {
+                background: #e8edff;
+            }
 
-    .hint {
-        display: block;
-        margin-top: 6px;
-        color: #6b7280;
-        font-size: 13px;
-        line-height: 1.5;
-    }
+            .hint:empty {
+                display: none;
+            }
 
-    button {
-        width: 100%;
-        padding: 14px;
-        background: #ff8b26;
-        color: #111827;
-        border: none;
-        border-radius: 8px;
-        font-size: 16px;
-        font-weight: bold;
-        cursor: pointer;
-    }
+            .hint {
+                display: block;
+                margin-top: 6px;
+                color: #6b7280;
+                font-size: 13px;
+                line-height: 1.5;
+            }
 
-    button:hover {
-        background: #f57b15;
-    }
-</style>
-</head>
-<body>
+            button {
+                width: 100%;
+                padding: 14px;
+                background: #ff8b26;
+                color: #111827;
+                border: none;
+                border-radius: 8px;
+                font-size: 16px;
+                font-weight: bold;
+                cursor: pointer;
+            }
+
+            button:hover {
+                background: #f57b15;
+            }
+        }
+    </style>
+
+<div class="trip-page">
 
     <h1>Lập kế hoạch chuyến đi</h1>
     <p>Nhập thông tin để lên kế hoạch di chuyển bằng xe điện.</p>
@@ -331,6 +332,5 @@
             });
         });
     </script>
-
-</body>
-</html>
+</div>
+@endsection
