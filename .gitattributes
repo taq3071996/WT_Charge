@@ -1,0 +1,2 @@
+# File .cmd phai giu xuong dong CRLF, neu khong cmd.exe chay sai
+*.cmd text eol=crlf
