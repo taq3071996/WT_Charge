@@ -1,10 +1,8 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kết quả chuyến đi - WT Charge</title>
+@extends('layouts.app')
 
+@section('title', 'Kết quả chuyến đi')
+
+@section('full')
     <link
         rel="stylesheet"
         href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -13,587 +11,576 @@
     >
 
     <style>
-        :root {
-            --primary: #0123a1;
-            --accent: #ff8b26;
-            --background: #f5f7fa;
-            --text: #1f2937;
-            --muted: #64748b;
-            --border: #e5e7eb;
-            --available: #16a34a;
-            --busy: #f59e0b;
-            --maintenance: #dc2626;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: var(--background);
-            color: var(--text);
-        }
-
-        header {
-            background: white;
-            padding: 20px 5%;
-            color: var(--primary);
-            font-size: 22px;
-            font-weight: bold;
-            border-bottom: 1px solid var(--border);
-        }
-
-        main {
-            max-width: 1200px;
-            margin: auto;
-            padding: 24px;
-        }
-
-        h1 {
-            font-size: 26px;
-            color: var(--primary);
-            margin: 0 0 20px;
-        }
-
-        h2 {
-            font-size: 20px;
-            margin: 0 0 18px;
-        }
-
-        h3 {
-            font-size: 16px;
-        }
-
-        .demo-note {
-            background: #fffbeb;
-            color: #92400e;
-            padding: 14px 16px;
-            border: 1px solid #fde68a;
-            border-left: 4px solid #f59e0b;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-size: 13px;
-            line-height: 1.6;
-        }
-
-        .top-layout {
-            display: grid;
-            grid-template-columns: 300px minmax(0, 1fr);
-            align-items: start;
-            gap: 20px;
-            margin-bottom: 24px;
-        }
-
-        .card,
-        .map {
-            background: white;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-        }
-
-        .card {
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-
-        .top-layout > .card {
-            height: fit-content;
-            margin-bottom: 0;
-        }
-
-        label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 7px;
-            font-size: 14px;
-        }
-
-        input,
-        select {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 16px;
-            border: 1px solid #d1d5db;
-            border-radius: 7px;
-            background: white;
-            font-size: 14px;
-            color: var(--text);
-        }
-
-        input[readonly] {
-            background: #f8fafc;
-        }
-
-        button,
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--accent);
-            color: #111827;
-            padding: 12px 20px;
-            border: 1px solid transparent;
-            border-radius: 7px;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            text-align: center;
-            transition: background 0.2s;
-        }
-
-        button:hover,
-        .btn:hover {
-            background: #f57b15;
-        }
-
-        button:disabled {
-            background: #e5e7eb;
-            color: #9ca3af;
-            cursor: not-allowed;
-        }
-
-        .btn-full {
-            width: 100%;
-        }
-
-        .btn-outline {
-            background: white;
-            color: var(--primary);
-            border: 1px solid var(--primary);
-        }
-
-        .btn-outline:hover {
-            background: #e8edff;
-        }
-
-        /* Map layout */
-
-        .map {
-            padding: 18px;
-            min-width: 0;
-        }
-
-        .map-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 14px;
-        }
-
-        .map-header h2 {
-            margin: 0;
-        }
-
-        .map-badge {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 6px;
-            background: #eff6ff;
-            color: var(--primary);
-            font-size: 11px;
-            font-weight: 600;
-        }
-
-        #trip-map {
-            width: 100%;
-            height: 420px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            background: #e7efe7;
-            z-index: 0;
-        }
-
-        /* Map legends */
-
-        .legend-panel {
-            margin-top: 14px;
-            padding: 14px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 9px;
-        }
-
-        .legend-group + .legend-group {
-            border-top: 1px solid #e2e8f0;
-            margin-top: 12px;
-            padding-top: 12px;
-        }
-
-        .legend-heading {
-            font-size: 12px;
-            font-weight: 700;
-            color: #475569;
-            margin: 0 0 10px;
-        }
-
-        .map-legend {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 10px;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            min-width: 0;
-            min-height: 24px;
-            font-size: 12px;
-            color: #374151;
-            line-height: 1.5;
-        }
-
-        .legend-dot {
-            display: inline-block;
-            width: 12px;
-            height: 12px;
-            min-width: 12px;
-            flex-shrink: 0;
-            border-radius: 50%;
-        }
-
-        .legend-available {
-            background: var(--available);
-        }
-
-        .legend-busy {
-            background: var(--busy);
-        }
-
-        .legend-maintenance {
-            background: var(--maintenance);
-        }
-
-        .legend-route-marker {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 23px;
-            height: 23px;
-            min-width: 23px;
-            flex-shrink: 0;
-            background: var(--primary);
-            color: white;
-            border-radius: 50%;
-            font-size: 11px;
-            font-weight: bold;
-        }
-
-        .map-note {
-            font-size: 12px;
-            color: var(--muted);
-            margin: 12px 0 0;
-            line-height: 1.6;
-        }
-
-        .map-notice {
-            padding: 10px 12px;
-            background: #f1f5f9;
-            border-left: 3px solid #94a3b8;
-            border-radius: 4px;
-        }
-
-        .map-error {
-            font-size: 13px;
-            color: #b91c1c;
-            margin-top: 10px;
-            line-height: 1.5;
-        }
-
-        .map-error:empty {
-            display: none;
-        }
-
-        /* Route markers */
-
-        .route-marker-icon {
-            background: transparent;
-            border: none;
-        }
-
-        .route-marker {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 28px;
-            height: 28px;
-            background: var(--primary);
-            color: white;
-            border: 2px solid white;
-            border-radius: 50%;
-            font-size: 12px;
-            font-weight: bold;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-        }
-
-        .station-popup strong {
-            display: block;
-            color: var(--primary);
-            font-size: 14px;
-            margin-bottom: 8px;
-        }
-
-        .station-popup p {
-            margin: 5px 0;
-            font-size: 12px;
-        }
-
-        /* Trip summary */
-
-        .section-heading {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        .section-heading h2 {
-            margin: 0;
-        }
-
-        .summary {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 15px;
-            margin-bottom: 24px;
-        }
-
-        .stat {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 20px;
-            text-align: center;
-            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
-        }
-
-        .stat span {
-            display: block;
-            color: #6b7280;
-            font-size: 13px;
-            margin-bottom: 10px;
-        }
-
-        .station-warning {
-            color: #92400e;
-            font-weight: 600;
-        }
-
-        .stat strong {
-            color: var(--primary);
-            font-size: 24px;
-        }
-
-        /* Charging stops */
-
-        .stations {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-
-        .station {
-            background: #f8fafc;
-            padding: 16px;
-            border: 1px solid #e2e8f0;
-            border-radius: 9px;
-        }
-
-        .station-heading {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
-
-        .station-number {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 28px;
-            height: 28px;
-            min-width: 28px;
-            background: var(--primary);
-            color: white;
-            border-radius: 50%;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        .station h3 {
-            color: var(--primary);
-            margin: 0;
-        }
-
-        .station p {
-            font-size: 14px;
-            margin: 8px 0;
-            line-height: 1.5;
-        }
-
-        /* Charging package */
-
-        .package {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .package-info {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .package strong {
-            color: var(--primary);
-            font-size: 18px;
-        }
-
-        .package p {
-            font-size: 14px;
-            line-height: 1.6;
-            margin: 8px 0;
-        }
-
-        .package .btn {
-            flex-shrink: 0;
-        }
-
-        .package .package-note {
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        /* Actions */
-
-        .actions {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-top: 24px;
-            padding-bottom: 20px;
-        }
-
-        .actions form {
-            margin: 0;
-        }
-
-        /* Responsive layout */
-
-        @media (max-width: 768px) {
-            .top-layout {
-                grid-template-columns: 1fr;
+        .trip-page {
+            /* Tailwind bỏ khoảng cách mặc định của các thẻ này, đặt lại cho nội dung trang. */
+            h1, h2, h3 { font-weight: bold; line-height: 1.3; }
+            h1 { margin: 0 0 20px; font-size: 32px; }
+            h2 { margin: 0 0 16px; font-size: 24px; }
+            h3 { margin: 0 0 12px; font-size: 18px; }
+            p { margin: 12px 0; }
+
+            & {
+                --primary: #0123a1;
+                --accent: #ff8b26;
+                --background: #f5f7fa;
+                --text: #1f2937;
+                --muted: #64748b;
+                --border: #e5e7eb;
+                --available: #16a34a;
+                --busy: #f59e0b;
+                --maintenance: #dc2626;
             }
 
-            .summary {
-                grid-template-columns: 1fr 1fr;
+            & {
+                margin: 0;
+                color: var(--text);
             }
 
-            .stations {
-                grid-template-columns: 1fr;
-            }
-
-            .package {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            #trip-map {
-                height: 320px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            main {
-                padding: 15px;
+            & {
+                max-width: 72rem;
+                margin: auto;
+                padding: 24px;
             }
 
             h1 {
-                font-size: 22px;
+                font-size: 26px;
+                color: var(--primary);
+                margin: 0 0 20px;
             }
 
             h2 {
-                font-size: 18px;
+                font-size: 20px;
+                margin: 0 0 18px;
+            }
+
+            h3 {
+                font-size: 16px;
+            }
+
+            .demo-note {
+                background: #fffbeb;
+                color: #92400e;
+                padding: 14px 16px;
+                border: 1px solid #fde68a;
+                border-left: 4px solid #f59e0b;
+                border-radius: 8px;
+                margin-bottom: 20px;
+                font-size: 13px;
+                line-height: 1.6;
+            }
+
+            .top-layout {
+                display: grid;
+                grid-template-columns: 300px minmax(0, 1fr);
+                align-items: start;
+                gap: 20px;
+                margin-bottom: 24px;
             }
 
             .card,
             .map {
+                background: white;
+                border-radius: 12px;
+                border: 1px solid var(--border);
+                box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+            }
+
+            .card {
+                padding: 20px;
+                margin-bottom: 20px;
+            }
+
+            .top-layout > .card {
+                height: fit-content;
+                margin-bottom: 0;
+            }
+
+            label {
+                display: block;
+                font-weight: 600;
+                margin-bottom: 7px;
+                font-size: 14px;
+            }
+
+            input,
+            select {
+                width: 100%;
+                padding: 12px;
+                margin-bottom: 16px;
+                border: 1px solid #d1d5db;
+                border-radius: 7px;
+                background: white;
+                font-size: 14px;
+                color: var(--text);
+            }
+
+            input[readonly] {
+                background: #f8fafc;
+            }
+
+            button,
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                background: var(--accent);
+                color: #111827;
+                padding: 12px 20px;
+                border: 1px solid transparent;
+                border-radius: 7px;
+                text-decoration: none;
+                font-size: 14px;
+                font-weight: bold;
+                cursor: pointer;
+                text-align: center;
+                transition: background 0.2s;
+            }
+
+            button:hover,
+            .btn:hover {
+                background: #f57b15;
+            }
+
+            button:disabled {
+                background: #e5e7eb;
+                color: #9ca3af;
+                cursor: not-allowed;
+            }
+
+            .btn-full {
+                width: 100%;
+            }
+
+            .btn-outline {
+                background: white;
+                color: var(--primary);
+                border: 1px solid var(--primary);
+            }
+
+            .btn-outline:hover {
+                background: #e8edff;
+            }
+
+            /* Map layout */
+
+            .map {
+                padding: 18px;
+                min-width: 0;
+            }
+
+            .map-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 10px;
+                margin-bottom: 14px;
+            }
+
+            .map-header h2 {
+                margin: 0;
+            }
+
+            .map-badge {
+                display: inline-block;
+                padding: 5px 10px;
+                border-radius: 6px;
+                background: #eff6ff;
+                color: var(--primary);
+                font-size: 11px;
+                font-weight: 600;
+            }
+
+            #trip-map {
+                width: 100%;
+                height: 420px;
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                background: #e7efe7;
+                z-index: 0;
+            }
+
+            /* Map legends */
+
+            .legend-panel {
+                margin-top: 14px;
                 padding: 14px;
+                background: #f8fafc;
+                border: 1px solid #e2e8f0;
+                border-radius: 9px;
+            }
+
+            .legend-group + .legend-group {
+                border-top: 1px solid #e2e8f0;
+                margin-top: 12px;
+                padding-top: 12px;
+            }
+
+            .legend-heading {
+                font-size: 12px;
+                font-weight: 700;
+                color: #475569;
+                margin: 0 0 10px;
             }
 
             .map-legend {
-                grid-template-columns: 1fr;
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .legend-item {
+                display: flex;
+                align-items: center;
                 gap: 8px;
+                min-width: 0;
+                min-height: 24px;
+                font-size: 12px;
+                color: #374151;
+                line-height: 1.5;
+            }
+
+            .legend-dot {
+                display: inline-block;
+                width: 12px;
+                height: 12px;
+                min-width: 12px;
+                flex-shrink: 0;
+                border-radius: 50%;
+            }
+
+            .legend-available {
+                background: var(--available);
+            }
+
+            .legend-busy {
+                background: var(--busy);
+            }
+
+            .legend-maintenance {
+                background: var(--maintenance);
+            }
+
+            .legend-route-marker {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 23px;
+                height: 23px;
+                min-width: 23px;
+                flex-shrink: 0;
+                background: var(--primary);
+                color: white;
+                border-radius: 50%;
+                font-size: 11px;
+                font-weight: bold;
+            }
+
+            .map-note {
+                font-size: 12px;
+                color: var(--muted);
+                margin: 12px 0 0;
+                line-height: 1.6;
+            }
+
+            .map-notice {
+                padding: 10px 12px;
+                background: #f1f5f9;
+                border-left: 3px solid #94a3b8;
+                border-radius: 4px;
+            }
+
+            .map-error {
+                font-size: 13px;
+                color: #b91c1c;
+                margin-top: 10px;
+                line-height: 1.5;
+            }
+
+            .map-error:empty {
+                display: none;
+            }
+
+            /* Route markers */
+
+            .route-marker-icon {
+                background: transparent;
+                border: none;
+            }
+
+            .route-marker {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                width: 28px;
+                height: 28px;
+                background: var(--primary);
+                color: white;
+                border: 2px solid white;
+                border-radius: 50%;
+                font-size: 12px;
+                font-weight: bold;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            }
+
+            .station-popup strong {
+                display: block;
+                color: var(--primary);
+                font-size: 14px;
+                margin-bottom: 8px;
+            }
+
+            .station-popup p {
+                margin: 5px 0;
+                font-size: 12px;
+            }
+
+            /* Trip summary */
+
+            .section-heading {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 10px;
+                margin-bottom: 15px;
+            }
+
+            .section-heading h2 {
+                margin: 0;
+            }
+
+            .summary {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 15px;
+                margin-bottom: 24px;
             }
 
             .stat {
-                padding: 15px 10px;
+                background: white;
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                padding: 20px;
+                text-align: center;
+                box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+            }
+
+            .stat span {
+                display: block;
+                color: #6b7280;
+                font-size: 13px;
+                margin-bottom: 10px;
+            }
+
+            .station-warning {
+                color: #92400e;
+                font-weight: 600;
             }
 
             .stat strong {
-                font-size: 20px;
+                color: var(--primary);
+                font-size: 24px;
             }
 
-            .actions {
-                flex-direction: column;
+            /* Charging stops */
+
+            .stations {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
             }
 
-            .actions .btn,
-            .actions button,
-            .actions form {
-                width: 100%;
+            .station {
+                background: #f8fafc;
+                padding: 16px;
+                border: 1px solid #e2e8f0;
+                border-radius: 9px;
+            }
+
+            .station-heading {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 12px;
+            }
+
+            .station-number {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 28px;
+                height: 28px;
+                min-width: 28px;
+                background: var(--primary);
+                color: white;
+                border-radius: 50%;
+                font-size: 13px;
+                font-weight: bold;
+            }
+
+            .station h3 {
+                color: var(--primary);
+                margin: 0;
+            }
+
+            .station p {
+                font-size: 14px;
+                margin: 8px 0;
+                line-height: 1.5;
+            }
+
+            /* Charging package */
+
+            .package {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 20px;
+            }
+
+            .package-info {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .package strong {
+                color: var(--primary);
+                font-size: 18px;
+            }
+
+            .package p {
+                font-size: 14px;
+                line-height: 1.6;
+                margin: 8px 0;
             }
 
             .package .btn {
-                width: 100%;
+                flex-shrink: 0;
+            }
+
+            .package .package-note {
+                color: var(--muted);
+                font-size: 12px;
+            }
+
+            /* Actions */
+
+            .actions {
+                display: flex;
+                gap: 12px;
+                flex-wrap: wrap;
+                margin-top: 24px;
+                padding-bottom: 20px;
+            }
+
+            .actions form {
+                margin: 0;
+            }
+
+            /* Responsive layout */
+
+            @media (max-width: 768px) {
+                .top-layout {
+                    grid-template-columns: 1fr;
+                }
+
+                .summary {
+                    grid-template-columns: 1fr 1fr;
+                }
+
+                .stations {
+                    grid-template-columns: 1fr;
+                }
+
+                .package {
+                    flex-direction: column;
+                    align-items: flex-start;
+                }
+
+                #trip-map {
+                    height: 320px;
+                }
+            }
+
+            @media (max-width: 480px) {
+                & {
+                    padding: 15px;
+                }
+
+                h1 {
+                    font-size: 22px;
+                }
+
+                h2 {
+                    font-size: 18px;
+                }
+
+                .card,
+                .map {
+                    padding: 14px;
+                }
+
+                .map-legend {
+                    grid-template-columns: 1fr;
+                    gap: 8px;
+                }
+
+                .stat {
+                    padding: 15px 10px;
+                }
+
+                .stat strong {
+                    font-size: 20px;
+                }
+
+                .actions {
+                    flex-direction: column;
+                }
+
+                .actions .btn,
+                .actions button,
+                .actions form {
+                    width: 100%;
+                }
+
+                .package .btn {
+                    width: 100%;
+                }
+            }
+                    /* Fix Leaflet layer controls */
+
+            .leaflet-control-layers label {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                margin: 6px 0;
+                font-size: 12px;
+                font-weight: 400;
+            }
+
+            .leaflet-control-layers label > span {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .leaflet-control-layers input {
+                width: auto;
+                height: auto;
+                margin: 0;
+                padding: 0;
+                top: 0;
+            }
+
+            .leaflet-control-layers-expanded {
+                padding: 10px 12px;
+                border-radius: 8px;
             }
         }
-                /* Fix Leaflet layer controls */
-
-        .leaflet-control-layers label {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin: 6px 0;
-            font-size: 12px;
-            font-weight: 400;
-        }
-
-        .leaflet-control-layers label > span {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .leaflet-control-layers input {
-            width: auto;
-            height: auto;
-            margin: 0;
-            padding: 0;
-            top: 0;
-        }
-
-        .leaflet-control-layers-expanded {
-            padding: 10px 12px;
-            border-radius: 8px;
-        }
     </style>
-</head>
 
-<body>
-
-<header>
-    WT Charge
-</header>
+<div class="trip-page">
 
 @php
     $number = fn ($value, $decimals = 1) => preg_replace('/,0+$/', '', number_format($value, $decimals, ',', '.'));
@@ -611,8 +598,6 @@
         ['name' => $trip['destination_name'], 'lat' => $trip['destination_lat'], 'lng' => $trip['destination_lng'], 'type' => 'destination', 'description' => 'Điểm đến'],
     ];
 @endphp
-
-<main>
 
     <h1>Lập kế hoạch chuyến đi</h1>
 
@@ -1027,8 +1012,6 @@
 
     </div>
 
-</main>
-
 <!-- Leaflet library -->
 
 <script
@@ -1363,6 +1346,5 @@
 
     });
 </script>
-
-</body>
-</html>
+</div>
+@endsection
