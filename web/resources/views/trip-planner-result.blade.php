@@ -432,9 +432,15 @@
                 <p>Gói sạc đáp ứng nhu cầu năng lượng cần thêm.</p>
             </div>
 
-            <button type="button" disabled>
+            <a href="{{ route('packages.index') }}"
+               class="btn btn-outline">
                 Xem gói sạc
-            </button>
+            </a>
+
+            <p>
+                Gợi ý gói theo nhu cầu năng lượng sẽ được
+                cập nhật khi có kết quả tính toán thực tế.
+            </p>
 
         </div>
 

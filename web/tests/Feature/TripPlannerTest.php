@@ -550,4 +550,20 @@ public function test_history_displays_multiple_trips(): void
             ],
         ];
     }
+        public function test_result_contains_package_shop_link(): void
+    {
+        $response = $this->get(route('trip-planner.result', [
+            'start' => 'TP Hồ Chí Minh',
+            'destination' => 'Đà Lạt',
+            'vehicle' => 'vf8',
+            'battery' => 80,
+        ]));
+
+        $response->assertOk()
+            ->assertSee('Xem gói sạc')
+            ->assertSee(
+                'href="' . route('packages.index') . '"',
+                false
+            );
+    }
 }
