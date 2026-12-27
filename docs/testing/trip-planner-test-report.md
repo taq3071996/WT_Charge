@@ -310,3 +310,122 @@ theo xác nhận của người kiểm thử.
 - Hoàn thành kiểm thử lại responsive cho giao diện lịch sử mới: 6/6 PASS.
 - Cần kiểm thử tích hợp sau khi các thành viên
   hoàn thành những chức năng liên quan.
+
+
+## 9. Kiểm thử tích hợp hệ thống ngày 27/12/2026
+
+### 9.1. Thông tin kiểm thử
+
+- Người kiểm thử: Vũ Thị Ngọc Ánh.
+- Ngày kiểm thử: 27/12/2026.
+- Branch: test/full-integration-anh.
+- Commit tích hợp: e4e1e61.
+- Môi trường: Windows, Laragon, Laravel, SQLite, Localhost.
+- Phạm vi: Trip Planner, thuật toán lập lịch trình, xác thực tài khoản, quản lý xe, lịch sử chuyến đi và cửa hàng gói sạc.
+
+### 9.2. Kết quả kiểm thử tự động
+
+| Giai đoạn | Tests passed | Assertions |
+|---|---:|---:|
+| Hoàn thiện tích hợp gói sạc | 125/125 | 596 |
+| Tích hợp thuật toán lập lịch trình | 162/162 | 1677 |
+| Tích hợp đăng nhập và quản lý xe | 173/173 | 1775 |
+
+- Tổng số test thất bại tại phiên bản cuối: 0.
+- Thời gian kiểm thử cuối: 21.31 giây.
+- Build frontend: SUCCESS.
+- Database migration: SUCCESS.
+
+### 9.3. Kết quả kiểm thử thủ công
+
+| ID | Nội dung kiểm thử | Kết quả thực tế | Trạng thái |
+|---|---|---|---|
+| ITC01 | Đăng nhập tài khoản khách hàng | Đăng nhập thành công | PASS |
+| ITC02 | Thêm phương tiện cá nhân | Xe mới xuất hiện trong danh sách | PASS |
+| ITC03 | Lập lịch trình TP.HCM - Đà Lạt | Hiển thị kết quả tính toán | PASS |
+| ITC04 | Hiển thị bản đồ và trạm sạc | Hiển thị tuyến đường và 2 điểm dừng sạc | PASS |
+| ITC05 | Gợi ý gói sạc | Gợi ý gói Khởi đầu 40 kWh | PASS |
+| ITC06 | Lưu chuyến đi | Lưu thành công và hiển thị chi tiết | PASS |
+| ITC07 | Xem lịch sử chuyến đi | Hiển thị chuyến đi vừa lưu | PASS |
+| ITC08 | Lập lịch trình với mức pin 5% | Hiển thị cảnh báo không khả thi | PASS |
+| ITC09 | Điều hướng sang cửa hàng gói sạc | Truyền đúng nhu cầu sạc và gợi ý gói | PASS |
+| ITC10 | Đăng xuất | Đăng xuất thành công | PASS |
+
+Kết quả: 10/10 test case thành công.
+
+### 9.4. Dữ liệu kiểm thử hành trình
+
+- Điểm xuất phát: TP. Hồ Chí Minh.
+- Điểm đến: Đà Lạt, Lâm Đồng.
+- Phương tiện: VinFast VF5 - Test.
+- Dung lượng pin: 37.23 kWh.
+- Mức tiêu thụ: 15 kWh/100 km.
+- Mức pin ban đầu: 60%.
+- Mức pin dự phòng: 15%.
+
+| Thông số | Kết quả hiển thị |
+|---|---|
+| Tổng quãng đường | 363 km |
+| Tổng thời gian | 5 giờ 43 phút |
+| Số điểm dừng sạc | 2 |
+| Tổng năng lượng cần sạc | 38.8 kWh |
+| Mức pin khi đến đích | 18% |
+| Gói sạc đề xuất | Khởi đầu - 40 kWh |
+| Giá gói sạc | 160.000 VND |
+| Thời hạn gói | 30 ngày |
+
+Các kết quả trên được ghi nhận từ hệ thống mô phỏng, chưa xác nhận độ chính xác với hành trình thực tế.
+
+### 9.5. Minh chứng kiểm thử
+
+- [ITC01 - Đăng nhập](evidence/2026-12-27/TC01_Login_PASS.png)
+- [ITC02 - Thêm phương tiện](evidence/2026-12-27/TC02_Add_Vehicle_PASS.png)
+- [ITC03, ITC04, ITC05 - Kết quả lập lịch trình](evidence/2026-12-27/TC03_TC04_TC05_Trip_Result_PASS.webp)
+- [ITC06 - Lưu chuyến đi](evidence/2026-12-27/TC06_Save_Trip_PASS.webp)
+- [ITC07 - Lịch sử chuyến đi](evidence/2026-12-27/TC07_Trip_History_PASS.webp)
+- [ITC08 - Chuyến đi không khả thi](evidence/2026-12-27/TC08_Infeasible_Trip_PASS.webp)
+- [ITC09 - Tích hợp cửa hàng gói sạc](evidence/2026-12-27/TC09_Package_Shop_Integration_PASS.webp)
+- [ITC10 - Đăng xuất](evidence/2026-12-27/TC10_Logout_PASS.png)
+
+### 9.6. Kiểm thử lại lỗi đăng nhập HTTP 405
+
+- GitHub Issue: #22.
+- Lỗi ban đầu: Không thể đăng nhập do HTTP 405.
+- Kết quả sau tích hợp: Đăng nhập thành công.
+- Retest: PASS.
+- Trạng thái: Đã xác nhận trên nhánh kiểm thử local, chờ xác nhận trên main.
+
+### 9.7. Cập nhật tiến độ tích hợp
+
+| ID | Nội dung | Trạng thái cập nhật |
+|---|---|---|
+| P01 | Bản đồ thay đổi theo địa điểm nhập | PASS |
+| P02 | Hiển thị tuyến đường và trạm sạc theo kết quả tính toán | PASS trong phạm vi mô phỏng |
+| P04 | Tích hợp thuật toán lập lịch trình | COMPLETED |
+| P05 | Kết nối database lịch sử chuyến đi | PASS |
+| P06 | Lưu và xóa chuyến đi | Lưu PASS, xóa chưa xác nhận |
+| P07 | Gợi ý gói sạc từ database | PASS |
+| P09 | Tích hợp thông số phương tiện | PASS với xe kiểm thử |
+| P14 | Kết nối lịch sử với tài khoản đăng nhập | PASS |
+
+Các vấn đề chưa được xác nhận vẫn giữ trạng thái theo dõi.
+
+### 9.8. Các vấn đề cần rà soát
+
+| ID | Nội dung | Mức độ | Trạng thái |
+|---|---|---|---|
+| OBS01 | Thời gian lịch sử có dấu hiệu lệch múi giờ | Low | Cần xác minh |
+| OBS02 | Định dạng số thập phân chưa đồng nhất | Low | Cần cải tiến |
+| OBS03 | Tổng thời gian sạc và thời gian từng trạm chênh 1 phút, có thể do làm tròn | Low | Cần xác minh |
+| OBS04 | Thông báo giới hạn dung lượng pin bằng tiếng Anh | Low | Cần cải tiến |
+| OBS05 | Chức năng xóa chuyến đi | Chưa đánh giá | Cần kiểm thử |
+
+### 9.9. Kết luận kiểm thử tích hợp
+
+- Hoàn thành tích hợp các chức năng liên quan đến Trip Planner trên nhánh kiểm thử local.
+- Kiểm thử tự động: 173/173 PASS, 1775 assertions.
+- Kiểm thử thủ công: 10/10 PASS.
+- Tổng số ảnh minh chứng tích hợp: 8.
+- Không ghi nhận test case thất bại trong phạm vi kiểm thử trên.
+- Cần kiểm thử lại sau khi hợp nhất các chức năng vào main.
+- Chưa xác nhận độ chính xác của dữ liệu tuyến đường, trạm sạc và khả năng tương thích sạc trong điều kiện thực tế.
