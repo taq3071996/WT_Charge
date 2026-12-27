@@ -1,22 +1,55 @@
-
 <?php
 
+use App\Services\TripPlanner\PlaceSearch;
+use App\Services\TripPlanner\TripPlanningService;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
-Route::get('/trip-planner', function () {
-    return view('trip-planner');
+Route::get('/trip-planner', function (Request $request, TripPlanningService $planning) {
+    return view('trip-planner', [
+        'myVehicles' => array_filter(
+            $planning->vehicles($request->user()),
+            fn ($vehicle) => $vehicle['vehicle_id'] !== null
+        ),
+    ]);
 })->name('trip-planner');
 
-Route::get('/trip-planner/result', function (Request $request) {
+// Gợi ý địa chỉ khi gõ. Giới hạn số lần gọi vì phía sau là dịch vụ miễn phí dùng chung.
+Route::get('/trip-planner/places', function (Request $request, PlaceSearch $search) {
+    $query = $request->query('q');
+
+    if (! is_string($query) || mb_strlen(trim($query)) < 3 || mb_strlen($query) > 150) {
+        return response()->json([]);
+    }
+
+    $places = $search->search($query);
+
+    return $places === null
+        ? response()->json(['message' => 'Dịch vụ tìm địa chỉ đang bận.'], 503)
+        : response()->json($places);
+})->middleware('throttle:60,1')->name('trip-planner.places');
+
+Route::get('/trip-planner/result', function (Request $request, TripPlanningService $planning) {
+
+    $vehicles = $planning->vehicles($request->user());
 
     $input = $request->only([
         'start',
+        'start_lat',
+        'start_lng',
         'destination',
+        'destination_lat',
+        'destination_lng',
         'vehicle',
         'battery'
     ]);
+
+    $locate = fn (string $field) => $planning->location(
+        $input[$field],
+        $input["{$field}_lat"] ?? null,
+        $input["{$field}_lng"] ?? null
+    );
 
     $validator = Validator::make($input, [
         'start' => 'required|string|max:150',
@@ -25,7 +58,7 @@ Route::get('/trip-planner/result', function (Request $request) {
         'required',
         'string',
         \Illuminate\Validation\Rule::in(
-            collect(config('trip_vehicles'))->collapse()->keys()->all()
+            array_map('strval', array_keys($vehicles))
         ),
     ],
         'battery' => 'required|integer|min:0|max:100',
@@ -47,7 +80,7 @@ Route::get('/trip-planner/result', function (Request $request) {
         'battery.min' => 'Mức pin không được nhỏ hơn 0%.',
         'battery.max' => 'Mức pin không được vượt quá 100%.',
     ]);
-    $validator->after(function ($validator) use ($input) {
+    $validator->after(function ($validator) use ($input, $planning, $locate) {
         if ($validator->errors()->has('start') ||
             $validator->errors()->has('destination')) {
             return;
@@ -66,6 +99,31 @@ Route::get('/trip-planner/result', function (Request $request) {
                 'destination',
                 'Điểm đến phải khác điểm xuất phát.'
             );
+            return;
+        }
+
+        $origin = $locate('start');
+        $destination = $locate('destination');
+
+        foreach (['start' => $origin, 'destination' => $destination] as $field => $place) {
+            if ($place === null) {
+                $validator->errors()->add(
+                    $field,
+                    'Vui lòng chọn một địa chỉ trong danh sách gợi ý.'
+                );
+            } elseif (! $planning->covers($place)) {
+                $validator->errors()->add(
+                    $field,
+                    'Địa điểm này nằm ngoài vùng hỗ trợ (chỉ gồm đất liền Việt Nam).'
+                );
+            }
+        }
+
+        if ($origin && $destination && $planning->samePlace($origin, $destination)) {
+            $validator->errors()->add(
+                'destination',
+                'Điểm đến phải khác điểm xuất phát.'
+            );
         }
     });
 
@@ -80,18 +138,37 @@ Route::get('/trip-planner/result', function (Request $request) {
         return response()->view('trip-planner-error', [
             'input' => $input,
             'fieldErrors' => $fieldErrors,
+            'vehicles' => array_map(fn ($vehicle) => $vehicle['name'], $vehicles),
         ], 422);
     }
 
-    $demoChargingNeed = 25.0;
+    $vehicle = $vehicles[$input['vehicle']];
 
-    $suggestedPackage = \App\Models\Package::smallestFor(
-        $demoChargingNeed
+    $result = $planning->plan(
+        $locate('start'),
+        $locate('destination'),
+        $vehicle,
+        (float) $input['battery']
     );
 
+    // Giữ kết quả trong phiên để nút "Lưu chuyến đi" dùng, không tin số liệu gửi từ trình duyệt.
+    if ($request->user()) {
+        $request->session()->put('trip_planner_result', [
+            'is_demo' => false,
+            'user_id' => $request->user()->id,
+            'data' => $result['data'],
+            'stops' => $result['stops'],
+        ]);
+    }
+
     return view('trip-planner-result', [
-        'demoChargingNeed' => $demoChargingNeed,
-        'suggestedPackage' => $suggestedPackage,
+        'input' => $input,
+        'vehicle' => $vehicle,
+        'trip' => $result['data'],
+        'stops' => $result['stops'],
+        'route' => $result['route'],
+        'suggestedPackage' => $result['package'],
+        'roughPlaces' => $result['roughPlaces'],
     ]);
 
 })->name('trip-planner.result');
@@ -206,6 +283,6 @@ Route::post('/trip-planner/save', function (Request $request) {
 
     return redirect()
         ->route('trip-planner.detail', ['trip' => $trip->id])
-        ->with('success', 'Đã lưu chuyến đi thành công.');
+        ->with('ok', 'Đã lưu chuyến đi thành công.');
 
 })->middleware('auth')->name('trip-planner.save');

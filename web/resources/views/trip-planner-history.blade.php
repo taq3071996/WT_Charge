@@ -1,232 +1,219 @@
+@extends('layouts.app')
 
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lịch sử chuyến đi - WT Charge</title>
+@section('title', 'Lịch sử chuyến đi')
 
+@section('full')
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        .trip-page {
+            /* Tailwind bỏ khoảng cách mặc định của các thẻ này, đặt lại cho nội dung trang. */
+            h1, h2, h3 { font-weight: bold; line-height: 1.3; }
+            h1 { margin: 0 0 20px; font-size: 32px; }
+            h2 { margin: 0 0 16px; font-size: 24px; }
+            h3 { margin: 0 0 12px; font-size: 18px; }
+            p { margin: 12px 0; }
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f5f7fa;
-            color: #1f2937;
-        }
+            & {
+                margin: 0;
+                color: #1f2937;
+            }
 
-        header {
-            background: white;
-            padding: 20px 5%;
-            color: #0123a1;
-            font-size: 22px;
-            font-weight: bold;
-        }
+            & {
+                max-width: 72rem;
+                margin: auto;
+                padding: 24px;
+            }
 
-        main {
-            max-width: 1200px;
-            margin: auto;
-            padding: 24px;
-        }
+            h1 {
+                font-size: 26px;
+                color: #0123a1;
+            }
 
-        h1 {
-            font-size: 26px;
-            color: #0123a1;
-        }
-
-        h2 {
-            font-size: 20px;
-            margin-top: 0;
-        }
-
-        .page-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-        }
-
-        .subtitle {
-            color: #6b7280;
-            font-size: 14px;
-        }
-
-        .demo-note {
-            background: #fef3c7;
-            color: #92400e;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-size: 14px;
-        }
-
-        .card {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
-            border: 1px solid #e5e7eb;
-            margin-bottom: 20px;
-        }
-
-        .trip-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .trip-heading h2 {
-            color: #0123a1;
-            margin-bottom: 8px;
-            overflow-wrap: anywhere;
-        }
-
-        .trip-date {
-            font-size: 13px;
-            color: #6b7280;
-        }
-
-        .badge {
-            background: #dcfce7;
-            color: #166534;
-            border-radius: 20px;
-            padding: 7px 12px;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        .badge-danger {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .summary {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 15px;
-            margin: 20px 0;
-        }
-
-        .stat {
-            background: #f5f7fa;
-            border-radius: 8px;
-            padding: 16px;
-            text-align: center;
-        }
-
-        .stat span {
-            display: block;
-            color: #6b7280;
-            font-size: 14px;
-            margin-bottom: 8px;
-        }
-
-        .stat strong {
-            color: #0123a1;
-            font-size: 20px;
-            overflow-wrap: anywhere;
-        }
-
-        .trip-info {
-            font-size: 14px;
-            line-height: 1.8;
-            overflow-wrap: anywhere;
-        }
-
-        .actions {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-top: 20px;
-        }
-
-        button, .btn {
-            display: inline-block;
-            background: #ff8b26;
-            color: #111827;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 6px;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            text-align: center;
-        }
-
-        button:hover, .btn:hover {
-            background: #f57b15;
-        }
-
-        .btn-outline {
-            background: white;
-            color: #0123a1;
-            border: 1px solid #0123a1;
-        }
-
-        .btn-outline:hover {
-            background: #e8edff;
-        }
-
-        button:disabled {
-            background: #e5e7eb;
-            color: #6b7280;
-            cursor: not-allowed;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 45px 20px;
-        }
-
-        .empty-state h2 {
-            color: #0123a1;
-        }
-
-        .empty-state p {
-            color: #6b7280;
-            line-height: 1.6;
-            margin-bottom: 24px;
-        }
-
-        @media (max-width: 768px) {
-            .summary {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+            h2 {
+                font-size: 20px;
+                margin-top: 0;
             }
 
             .page-heading {
-                align-items: flex-start;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 15px;
+                flex-wrap: wrap;
+                margin-bottom: 20px;
             }
-        }
 
-        @media (max-width: 480px) {
-            main {
-                padding: 16px;
+            .subtitle {
+                color: #6b7280;
+                font-size: 14px;
+            }
+
+            .demo-note {
+                background: #fef3c7;
+                color: #92400e;
+                padding: 12px;
+                border-radius: 8px;
+                margin-bottom: 20px;
+                font-size: 14px;
             }
 
             .card {
-                padding: 16px;
+                background: white;
+                border-radius: 12px;
+                padding: 20px;
+                border: 1px solid #e5e7eb;
+                margin-bottom: 20px;
             }
 
-            .actions .btn,
-            .actions button {
-                width: 100%;
+            .trip-heading {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .trip-heading h2 {
+                color: #0123a1;
+                margin-bottom: 8px;
+                overflow-wrap: anywhere;
+            }
+
+            .trip-date {
+                font-size: 13px;
+                color: #6b7280;
+            }
+
+            .badge {
+                background: #dcfce7;
+                color: #166534;
+                border-radius: 20px;
+                padding: 7px 12px;
+                font-size: 13px;
+                font-weight: bold;
+            }
+
+            .badge-danger {
+                background: #fee2e2;
+                color: #991b1b;
+            }
+
+            .summary {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 15px;
+                margin: 20px 0;
+            }
+
+            .stat {
+                background: #f5f7fa;
+                border-radius: 8px;
+                padding: 16px;
+                text-align: center;
+            }
+
+            .stat span {
+                display: block;
+                color: #6b7280;
+                font-size: 14px;
+                margin-bottom: 8px;
+            }
+
+            .stat strong {
+                color: #0123a1;
+                font-size: 20px;
+                overflow-wrap: anywhere;
+            }
+
+            .trip-info {
+                font-size: 14px;
+                line-height: 1.8;
+                overflow-wrap: anywhere;
+            }
+
+            .actions {
+                display: flex;
+                gap: 12px;
+                flex-wrap: wrap;
+                margin-top: 20px;
+            }
+
+            button, .btn {
+                display: inline-block;
+                background: #ff8b26;
+                color: #111827;
+                padding: 12px 20px;
+                border: none;
+                border-radius: 6px;
+                text-decoration: none;
+                font-size: 14px;
+                font-weight: bold;
+                cursor: pointer;
+                text-align: center;
+            }
+
+            button:hover, .btn:hover {
+                background: #f57b15;
+            }
+
+            .btn-outline {
+                background: white;
+                color: #0123a1;
+                border: 1px solid #0123a1;
+            }
+
+            .btn-outline:hover {
+                background: #e8edff;
+            }
+
+            button:disabled {
+                background: #e5e7eb;
+                color: #6b7280;
+                cursor: not-allowed;
+            }
+
+            .empty-state {
+                text-align: center;
+                padding: 45px 20px;
+            }
+
+            .empty-state h2 {
+                color: #0123a1;
+            }
+
+            .empty-state p {
+                color: #6b7280;
+                line-height: 1.6;
+                margin-bottom: 24px;
+            }
+
+            @media (max-width: 768px) {
+                .summary {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+
+                .page-heading {
+                    align-items: flex-start;
+                }
+            }
+
+            @media (max-width: 480px) {
+                & {
+                    padding: 16px;
+                }
+
+                .card {
+                    padding: 16px;
+                }
+
+                .actions .btn,
+                .actions button {
+                    width: 100%;
+                }
             }
         }
     </style>
-</head>
 
-<body>
-
-<header>WT Charge</header>
-
-<main>
+<div class="trip-page">
 
     <div class="page-heading">
 
@@ -399,8 +386,5 @@
        class="btn btn-outline">
         Quay lại lập kế hoạch chuyến đi
     </a>
-
-</main>
-
-</body>
-</html>
+</div>
+@endsection
