@@ -63,8 +63,9 @@
         border-color: #0123a1;
     }
 
-    .place-picker {
+    form .place-picker {
         position: relative;
+        margin-bottom: 0;
     }
 
     .place-list {
