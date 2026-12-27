@@ -49,9 +49,17 @@ Trả về 200:
 
 | API | Kết quả |
 | --- | --- |
-| `GET /api/packages` | Các gói đang bán. Lọc: `min_kwh`, `max_kwh`, `min_price`, `max_price`, `min_days`. Sắp xếp: `sort=price`, `-price`, `kwh`, `-kwh` |
+| `GET /api/packages` | Các gói đang bán. Từ khóa: `q` (không cần dấu). Lọc: `category`, `min_kwh`, `max_kwh`, `min_price`, `max_price`, `min_days`, `max_unit_price`. Sắp xếp: `sort=price`, `-price`, `kwh`, `-kwh`, `-validity_days` |
+| `GET /api/categories` | Các danh mục gói |
 | `GET /api/packages/{id}` | Một gói |
 | `GET /api/packages/suggest?kwh=20` | Gói nhỏ nhất đủ dùng, `null` nếu không gói nào đủ |
+
+Trang danh sách gói (Blade) có thể gọi thẳng, không cần qua API:
+
+```php
+$filters = $request->validate(PackageSearch::rules());
+$packages = PackageSearch::query($filters)->get();
+```
 
 ## 3. API đơn hàng (Tài), cần đăng nhập
 
