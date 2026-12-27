@@ -44,8 +44,13 @@
             <h2 class="text-2xl font-bold mb-1" style="color: #0123a1;">Đăng nhập</h2>
             <p class="text-sm text-gray-500 mb-6">Chào mừng bạn quay lại! Vui lòng nhập thông tin tài khoản.</p>
 
-            <!-- Tạm thời action="#" để test giao diện, sau này Mai xong DB sẽ nối vào route xử lý -->
-            <form action="#" method="POST" class="space-y-4">
+            @if ($errors->any())
+                <div role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                    @foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach
+                </div>
+            @endif
+
+            <form action="{{ route('login') }}" method="POST" class="space-y-4">
                 @csrf
 
                 <!-- Email -->
@@ -55,6 +60,8 @@
                         type="email"
                         id="email"
                         name="email"
+                        value="{{ old('email') }}"
+                        autocomplete="email"
                         required
                         placeholder="you@example.com"
                         class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent"
