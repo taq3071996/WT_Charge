@@ -59,6 +59,10 @@
             <div class="hidden lg:flex items-center gap-2 text-sm font-semibold whitespace-nowrap">
                 @auth
                     <a href="{{ route('account') }}" class="px-3 py-2 rounded-lg hover:bg-white/10 transition">Tài khoản</a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="px-3 py-2 rounded-lg hover:bg-white/10 transition">Đăng xuất</button>
+                    </form>
                 @else
                     <a href="{{ route('login') }}" class="px-3 py-2 rounded-lg hover:bg-white/10 transition">Đăng nhập</a>
                     <x-button :href="route('register')" size="sm">Đăng ký</x-button>
@@ -93,6 +97,10 @@
                     @endforeach
                     @auth
                         <a href="{{ route('account') }}" class="block rounded-lg px-3 py-3 font-medium hover:bg-white/10">Tài khoản</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="block w-full rounded-lg px-3 py-3 text-left font-medium hover:bg-white/10">Đăng xuất</button>
+                        </form>
                     @else
                         <a href="{{ route('login') }}" class="block rounded-lg px-3 py-3 font-medium hover:bg-white/10">Đăng nhập</a>
                         <x-button :href="route('register')" size="sm" class="mt-2 w-full">Đăng ký</x-button>
