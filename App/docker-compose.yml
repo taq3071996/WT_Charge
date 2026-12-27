@@ -1,0 +1,71 @@
+# Chạy Core và App, sau khi web đã chạy:
+#   docker compose up -d --build --wait
+#   docker compose -f App/docker-compose.yml up -d --wait
+# App: http://localhost:8200    Trang điều khiển trụ: http://localhost:8100
+name: wt-charge-app
+
+services:
+  # Core mô phỏng trụ sạc
+  core:
+    image: python:3.13-alpine
+    working_dir: /repo/MoPhong
+    command: ["sh", "docker-start.sh"]
+    init: true
+    ports:
+      # Trang điều khiển trụ không có đăng nhập, nên chỉ mở trên máy mình.
+      - "127.0.0.1:${CORE_PORT:-8100}:8100"
+    environment:
+      PYTHONDONTWRITEBYTECODE: 1
+      WTC_HOST: 0.0.0.0
+      WTC_PORT: 8100
+      WTC_MODE: laravel
+      WTC_WEB_URL: http://web:8000
+      WTC_SIM_FROM_DOCKER: "true"
+      WTC_STATE_FILE: /state/state.json
+    volumes:
+      - ../MoPhong:/repo/MoPhong:ro
+      - ../web/database/data:/repo/web/database/data:ro
+      - ${CORE_DATA:-../MoPhong/data}:/state
+      - web_data:/data:ro
+    networks: [web]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8100/"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  app:
+    # Dùng lại image của web, nên App luôn có cùng code Laravel với web.
+    image: ${WEB_IMAGE:-wt-charge-web}
+    pull_policy: never
+    command: ["sh", "/pwa/server/start.sh"]
+    ports:
+      # Chỉ mở trên máy mình. Điện thoại vào qua tunnel HTTPS (xem README).
+      - "127.0.0.1:${APP_PORT:-8200}:8200"
+    environment:
+      APP_PORT: ${APP_PORT:-8200}
+      PHP_CLI_SERVER_WORKERS: 8
+      WTC_CORE_URL: http://core:8100
+    volumes:
+      - .:/pwa:ro
+      - web_data:/data
+    networks: [web]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8200/up"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+networks:
+  web:
+    external: true
+    name: ${WEB_NETWORK:-wt-charge_default}
+
+volumes:
+  web_data:
+    external: true
+    name: ${WEB_VOLUME:-wt-charge_web_data}

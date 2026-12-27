@@ -1,0 +1,30 @@
+<?php
+
+namespace WtcApp;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * App hỏi dữ liệu liên tục, mà Laravel ghi lại toàn bộ phiên ở cuối mỗi yêu cầu. Một yêu cầu đọc chạy chậm
+ * có thể ghi đè giỏ hàng vừa thêm. Vì vậy, yêu cầu GET chỉ gia hạn phiên chứ không ghi lại nội dung.
+ */
+class FreshSession
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        $session = $request->session();
+        $id = $session->getId();
+        $response = $next($request);
+
+        // Phiên mới, hoặc vừa đăng nhập lại bằng "ghi nhớ", thì vẫn phải lưu như bình thường.
+        if ($request->isMethod('GET') && $session->getId() === $id && ! Auth::viaRemember()
+            && $session->getHandler()->read($id) !== '') {
+            $session->setHandler(new TouchOnlyHandler($session->getHandler()));
+        }
+
+        return $response;
+    }
+}

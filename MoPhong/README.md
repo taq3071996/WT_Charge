@@ -34,13 +34,15 @@ Trang này chỉ mở được trên chính máy chạy Core.
 
 ## Dùng chung dữ liệu với web (chế độ `laravel`)
 
+Cách nhanh nhất là chạy bằng Docker cùng App, không phải cài Python hay chép khóa: xem `App/README.md`. Các bước dưới đây dành cho khi muốn chạy Core trực tiếp bằng Python.
+
 1. Merge các PR #9 → #12 của Mai, rồi chạy web: `php artisan migrate:fresh --seed` và `php artisan serve`.
 2. Đặt cùng một cặp khóa ở cả hai phía:
    - `web/.env`: `INTERNAL_QUOTA_KEY=...` và `INTERNAL_SESSIONS_KEY=...`
    - `MoPhong/config.json` (chép từ `config.example.json`): `"mode": "laravel"`, `"internal_quota_key"`, `"internal_sessions_key"`, `"web_url"`
 3. Chạy `python server.py --mode laravel`. Lúc này Core hỏi số kWh còn lại qua `GET /api/internal/users/{id}/quota` và báo phiên sạc qua `POST /api/internal/charging-sessions`, nên phiên sạc trên App được trừ thẳng vào CSDL web.
 
-**Giới hạn hiện tại:** web chưa có API đăng nhập cho App, vì phần của Quân mới là giao diện tĩnh. Vì vậy App tạm đăng nhập bằng 5 tài khoản demo, cùng email và cùng `id` với DemoSeeder của web. Khi web có API đăng nhập thì thay hàm `login` trong `wtcore/http_api.py`.
+**Tài khoản:** ở chế độ này Core không có tài khoản riêng và không cho đăng nhập trực tiếp. Khách đăng nhập trên App bằng tài khoản web. Máy chủ App (`App/server`) gửi kèm thông tin khách và một khóa suy ra từ `internal_sessions_key`, nên không phải cấu hình thêm. 5 tài khoản demo trong Core chỉ dùng ở chế độ `standalone`.
 
 ## Cấu trúc
 

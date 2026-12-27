@@ -118,6 +118,17 @@ class Store:
     def account(self, user_id: int) -> dict | None:
         return next((a for a in self.data["accounts"] if a["id"] == user_id), None)
 
+    def remember_account(self, user: dict) -> None:
+        """Chế độ laravel: ghi lại người dùng web để trang điều khiển trụ hiện đúng email. Không có mật khẩu."""
+        with self.lock:
+            known = self.account(user["id"])
+            if known is None:
+                self.data["accounts"].append({**user, "password": ""})
+                self.mark()
+            elif any(known.get(k) != v for k, v in user.items()):
+                known.update(user)
+                self.mark()
+
     def issue_token(self, user_id: int) -> str:
         with self.lock:
             token = secrets.token_urlsafe(32)

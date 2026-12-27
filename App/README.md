@@ -1,32 +1,90 @@
-# App: WT Charge (webapp giao diện app điện thoại)
+# App WT Charge (PWA)
 
-App chạy trên nền web nhưng giao diện giống một ứng dụng điện thoại. Có thể cài ra màn hình chính như một PWA. Dữ liệu dùng chung với trang điều khiển trụ (MoPhong) và, ở chế độ `laravel`, dùng chung với website.
+App cho khách hàng, chạy trên nền web và cài được lên màn hình chính Android và iPhone, không cần lên store. App dùng **chung tài khoản và database với web**: đăng ký ở đâu cũng đăng nhập được cả hai nơi, mua gói trên web thì app thấy kWh ngay, sạc trên app thì web thấy số kWh đã trừ.
+
+App không sửa file nào của `web/`.
+
+## Chạy
+
+Chỉ cần **Docker Desktop** đang mở. Chạy ở thư mục gốc:
+
+```bash
+docker compose up -d --build --wait                    # web và database
+docker compose -f App/docker-compose.yml up -d --wait  # Core và App
+```
+
+Trên Windows có thể bấm đúp `chay-app-mophong.cmd`, file này chạy cả hai lệnh rồi mở trình duyệt.
+
+| Phần | Địa chỉ |
+|---|---|
+| App | http://localhost:8200 |
+| Web | http://localhost:8000 |
+| Trang điều khiển trụ (Core) | http://localhost:8100 |
+
+Tài khoản demo: `an`, `binh`, `chi`, `dung` + `@wtcharge.test`, mật khẩu `demo12345`. Không phải chép khóa: Core và App tự đọc khóa từ dữ liệu của web.
+
+- Cổng bị chiếm: đặt `WEB_PORT`, `CORE_PORT` hoặc `APP_PORT`, ví dụ `WEB_PORT=8001 docker compose up -d --build --wait`. PowerShell: `$env:WEB_PORT=8001`, rồi chạy lệnh.
+- Vừa `git pull`: chạy lại hai lệnh trên, thêm `--force-recreate` ở lệnh thứ hai.
+- Tắt: `docker compose -f App/docker-compose.yml down`, rồi `docker compose down`. Dữ liệu vẫn còn.
+- Sửa file trong `App/`: chỉ cần tải lại trang. Sửa `MoPhong/`: `docker compose -f App/docker-compose.yml restart core`.
+- Core tắt thì App vẫn chạy, chỉ phần sạc báo tạm ngắt.
+
+## Mở trên điện thoại
+
+Camera và việc cài app chỉ hoạt động qua HTTPS. Cách nhanh nhất là dùng Cloudflare Tunnel:
+
+```bash
+cloudflared tunnel --url http://localhost:8200
+```
+
+Mở địa chỉ `https://….trycloudflare.com` vừa hiện ra trên điện thoại, rồi vào **Tài khoản → Cài app** để xem hướng dẫn. Địa chỉ này đổi sau mỗi lần chạy, nên icon đã cài chỉ dùng được đến khi tắt tunnel. Muốn cài lâu dài thì cần tên miền cố định.
+
+Khi tunnel đang bật, ai có địa chỉ cũng vào được, kể cả bằng tài khoản demo. Xong việc thì tắt đi.
+
+## Tính năng
+
+| Nhóm | Gồm có |
+|---|---|
+| Sạc | Quét QR bằng camera, chọn ảnh hoặc nhập mã; chọn xe; theo dõi phiên; biên nhận; lịch sử |
+| Gói sạc | Tìm và lọc, giỏ hàng, đặt hàng, thanh toán thử nghiệm và VNPay, gói của tôi, lịch sử mua |
+| Trạm | Danh sách và bản đồ, lọc, trạm gần tôi, tình trạng từng cổng, chỉ đường |
+| Lịch trình | Tính điểm dừng sạc, bản đồ, gói gợi ý, lưu chuyến đi |
+| Tài khoản | Đăng ký, đăng nhập, xe của tôi, cài app |
+
+Lấy mã QR để thử: mở http://localhost:8100, bấm vào một ô cổng rồi chọn **Tải ảnh QR (PNG)**.
+
+**Giới hạn:** giỏ hàng lưu theo từng thiết bị, chưa chung giữa máy tính và điện thoại. Quản trị viên dùng web.
+
+## Cách hoạt động
 
 ```
-python serve.py          # http://127.0.0.1:8200
-python serve.py --lan    # cho điện thoại cùng Wi-Fi vào thử
+Điện thoại ── App/server (cổng 8200) ── Laravel của web + database chung
+                      └── Core (cổng 8100) ── trụ mô phỏng
 ```
-
-Cần chạy Core trước (`MoPhong/server.py`). Mọi lời gọi `/api/...` được `serve.py` chuyển tiếp sang Core, trừ `/api/sim/...`.
-
-## Luồng sử dụng
-
-1. **Đăng nhập** bằng tài khoản demo, ví dụ `an@wtcharge.test` / `demo12345`.
-2. **Quét QR:** tải ảnh QR của trụ lên (chụp bằng camera điện thoại hoặc chọn ảnh). Mã được đọc ngay trên trình duyệt bằng `jsQR`. Nếu không có ảnh thì nhập mã `WTC:STN_001:1`, hoặc chọn trạm từ danh sách.
-3. **Liên kết trụ:** App → Core → Trụ. App hiện trạng thái cổng, công suất, số kWh còn lại và danh sách kiểm tra: cổng sẵn sàng, không có phiên khác, gói còn kWh.
-4. **Bắt đầu sạc:** App chờ trụ nhận súng, sau đó hiện vòng pin, số kWh, công suất, thời gian, phần còn lại của gói và giá trị tạm tính.
-5. **Dừng sạc** (hoặc phiên tự dừng): App hiện biên nhận gồm số kWh đã trừ, số kWh còn lại và **giá trị đã trừ quy đổi ra tiền** (theo giá gói, mặc định 3.800 đ/kWh).
-6. Ngoài ra có màn hình **Lịch sử** và **Tài khoản**.
-
-## Lấy ảnh QR để thử
-
-Mở http://127.0.0.1:8100, bấm vào một ô cổng, chọn **Tải ảnh QR (PNG)**, rồi tải ảnh đó lên ở màn hình Quét QR của App. Cũng có thể mở ảnh QR trên máy tính rồi dùng điện thoại chụp lại màn hình.
-
-## Cấu trúc
 
 | File | Nội dung |
 |---|---|
-| `serve.py` | Phục vụ `public/` và chuyển tiếp API sang Core (`WTC_CORE_URL`, mặc định `http://127.0.0.1:8100`) |
-| `public/index.html`, `app.css`, `app.js` | Ứng dụng một trang: đăng nhập, trang chủ, quét QR, trạm, liên kết trụ, đang sạc, biên nhận, lịch sử, tài khoản |
-| `public/vendor/jsQR.js` | Thư viện đọc QR (giấy phép Apache-2.0) |
-| `public/manifest.webmanifest`, `sw.js` | PWA: cài lên màn hình chính, lưu sẵn giao diện |
+| `server/index.php` | Trả file tĩnh, nạp Laravel của web, chỉ mở những đường dẫn App cần |
+| `server/routes.php`, `server/src/` | API `/api/app/…`, dùng lại model và service của web |
+| `server/src/CoreClient.php` | Gọi Core thay cho khách đã đăng nhập |
+| `public/js/main.js` | Bảng màn hình, điều hướng, đồng bộ mỗi 5 giây |
+| `public/js/*.js` | Mỗi file một nhóm màn hình |
+| `public/sw.js` | Lưu giao diện để mở được khi mất mạng. Thêm file giao diện mới thì thêm vào `SHELL` và tăng số ở `CACHE` |
+
+App dựa vào các lớp của web như `Cart`, `OrderService`, `TripPlanningService` và `AuthController`. Đổi tên hàm của chúng thì sửa cả `server/src/` và chạy lại test.
+
+## Kiểm thử
+
+Test tạo tài khoản, đơn hàng và phiên sạc mới, nên hãy trỏ vào một bộ web, Core và App riêng để thử:
+
+```bash
+WTC_APP=http://127.0.0.1:8210 WTC_WEB=http://127.0.0.1:8011 python3 -m unittest discover -s App/tests -v
+```
+
+Cách dựng bản thử, dùng database riêng:
+
+```bash
+WEB_PORT=8011 docker compose -p wtc-test up -d --wait
+WEB_VOLUME=wtc-test_web_data WEB_NETWORK=wtc-test_default CORE_DATA=/tmp/wtc-test-core CORE_PORT=8110 APP_PORT=8210 \
+  docker compose -p wtc-test-app -f App/docker-compose.yml up -d --wait
+```
