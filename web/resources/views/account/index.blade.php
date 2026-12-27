@@ -33,7 +33,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                 </svg>
             </span>
-            <span class="hidden sm:inline text-sm font-medium">Trương Anh Quân</span>
+            <span class="hidden sm:inline text-sm font-medium">{{ auth()->user()->name }}</span>
             <svg class="w-4 h-4 text-blue-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
             </svg>
@@ -90,12 +90,15 @@
 
                 <hr class="my-4 border-slate-200/70">
 
-                <a href="/login" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-red-50 hover:text-red-600 transition">
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                <button type="submit" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-red-50 hover:text-red-600 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                     </svg>
                     Đăng xuất
-                </a>
+                </button>
+                </form>
             </div>
 
             <!-- Hộp hỗ trợ dưới cùng Sidebar -->
@@ -166,7 +169,7 @@
                                             type="text"
                                             id="full_name"
                                             name="full_name"
-                                            value="Trương Anh Quân"
+                                            value="{{ auth()->user()->name }}"
                                             class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0123a1] focus:border-transparent transition"
                                         >
                                     </div>
@@ -185,7 +188,7 @@
                                             type="email"
                                             id="email"
                                             name="email"
-                                            value="quan.truong@example.com"
+                                            value="{{ auth()->user()->email }}"
                                             class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0123a1] focus:border-transparent transition"
                                         >
                                     </div>
@@ -204,7 +207,7 @@
                                             type="text"
                                             id="phone"
                                             name="phone"
-                                            value="0901 234 567"
+                                            value="{{ auth()->user()->phone }}"
                                             class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0123a1] focus:border-transparent transition"
                                         >
                                     </div>

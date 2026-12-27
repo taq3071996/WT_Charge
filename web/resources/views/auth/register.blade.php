@@ -60,8 +60,13 @@
             <h2 class="text-2xl font-bold mb-1" style="color: #0123a1;">Tạo tài khoản</h2>
             <p class="text-sm text-gray-500 mb-6">Điền thông tin bên dưới để đăng ký thành viên WT Charge.</p>
 
-            <!-- Tạm thời action="#" để test giao diện -->
-            <form action="#" method="POST" class="space-y-4">
+            @if ($errors->any())
+                <div role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                    @foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach
+                </div>
+            @endif
+
+            <form action="{{ route('register') }}" method="POST" class="space-y-4">
                 @csrf
 
                 <!-- Họ và tên -->
@@ -71,6 +76,8 @@
                         type="text"
                         id="name"
                         name="name"
+                        value="{{ old('name') }}"
+                        autocomplete="name"
                         required
                         placeholder="Nguyễn Văn A"
                         class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent"
@@ -85,6 +92,8 @@
                         type="email"
                         id="email"
                         name="email"
+                        value="{{ old('email') }}"
+                        autocomplete="email"
                         required
                         placeholder="you@example.com"
                         class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent"
@@ -99,6 +108,8 @@
                         type="password"
                         id="password"
                         name="password"
+                        minlength="8"
+                        autocomplete="new-password"
                         required
                         placeholder="Tối thiểu 8 ký tự"
                         class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent"
