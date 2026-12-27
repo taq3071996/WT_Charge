@@ -9,6 +9,12 @@ class TripPlannerTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(\Database\Seeders\MapDataSeeder::class);
+    }
+
     private function tripData(array $overrides = []): array
     {
         return array_replace([
@@ -283,13 +289,13 @@ class TripPlannerTest extends TestCase
         $response->assertSee('id="battery" type="number" value="65"', false);
     }
 
-    public function test_result_displays_demo_data_warning(): void
+    public function test_result_no_longer_shows_demo_data(): void
     {
         $response = $this->get($this->resultUrl());
 
         $response->assertStatus(200);
-        $response->assertSee('Dữ liệu kết quả minh họa theo thiết kế Figma.');
-        $response->assertSee('Bản đồ lộ trình minh họa');
+        $response->assertDontSee('minh họa');
+        $response->assertDontSee('310 km');
     }
 
     public function test_same_location_with_different_case_is_rejected(): void
@@ -320,7 +326,7 @@ class TripPlannerTest extends TestCase
         $response->assertSee('Điểm đến phải khác điểm xuất phát.');
     }
 
-    public function test_start_with_exactly_150_characters_is_accepted(): void
+    public function test_start_with_exactly_150_characters_is_not_too_long(): void
     {
         $response = $this->get(
             $this->resultUrl([
@@ -328,11 +334,12 @@ class TripPlannerTest extends TestCase
             ])
         );
 
-        $response->assertStatus(200);
-        $response->assertViewIs('trip-planner-result');
+        $response->assertStatus(422);
+        $response->assertDontSee('quá dài');
+        $response->assertSee('Vui lòng chọn trong danh sách.');
     }
 
-    public function test_destination_with_exactly_150_characters_is_accepted(): void
+    public function test_destination_with_exactly_150_characters_is_not_too_long(): void
     {
         $response = $this->get(
             $this->resultUrl([
@@ -340,8 +347,9 @@ class TripPlannerTest extends TestCase
             ])
         );
 
-        $response->assertStatus(200);
-        $response->assertViewIs('trip-planner-result');
+        $response->assertStatus(422);
+        $response->assertDontSee('quá dài');
+        $response->assertSee('Vui lòng chọn trong danh sách.');
     }
         public function test_all_supported_vehicles_are_accepted(): void
     {
@@ -565,7 +573,7 @@ public function test_history_displays_multiple_trips(): void
         $response->assertOk()
             ->assertSee('Xem gói sạc')
             ->assertSee(
-                'href="' . route('packages.index', ['need' => 25]) . '"',
+                'href="' . route('packages.index') . '?need=',
                 false
             );
     }
@@ -573,7 +581,7 @@ public function test_history_displays_multiple_trips(): void
     {
         $this->seed(\Database\Seeders\PackageSeeder::class);
 
-        $this->get($this->resultUrl())
+        $this->get($this->resultUrl(['vehicle' => 'vf5', 'battery' => 60]))
             ->assertOk()
             ->assertSeeText('Khởi đầu')
             ->assertSeeText('40 kWh')
@@ -588,7 +596,7 @@ public function test_history_displays_multiple_trips(): void
         \App\Models\Package::where('code', 'START40')
             ->update(['is_active' => false]);
 
-        $this->get($this->resultUrl())
+        $this->get($this->resultUrl(['vehicle' => 'vf5', 'battery' => 60]))
             ->assertOk()
             ->assertSeeText('Phổ thông')
             ->assertSeeText('100 kWh')
@@ -602,7 +610,7 @@ public function test_history_displays_multiple_trips(): void
         \App\Models\Package::query()
             ->update(['is_active' => false]);
 
-        $this->get($this->resultUrl())
+        $this->get($this->resultUrl(['vehicle' => 'vf5', 'battery' => 60]))
             ->assertOk()
             ->assertSeeText('Chưa có gói sạc phù hợp');
     }

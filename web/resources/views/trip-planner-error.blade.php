@@ -205,7 +205,7 @@
         'battery' => 'Mức pin phải nằm trong khoảng 0–100%.'
     ];
 
-    $vehicles = collect(config('trip_vehicles'))->collapse()->all();
+    $vehicles ??= collect(config('trip_vehicles'))->collapse()->all();
 
     $start = is_scalar($input['start'] ?? null)
         ? $input['start'] : '';
@@ -298,7 +298,7 @@
                 </div>
             @endif
 
-            <a href="{{ route('trip-planner') }}"
+            <a href="{{ route('trip-planner', array_filter(compact('start', 'destination', 'vehicle', 'battery'), 'strlen')) }}"
                class="btn btn-full">
                 Nhập lại thông tin
             </a>

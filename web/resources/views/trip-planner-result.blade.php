@@ -382,6 +382,11 @@
             margin-bottom: 10px;
         }
 
+        .station-warning {
+            color: #92400e;
+            font-weight: 600;
+        }
+
         .stat strong {
             color: var(--primary);
             font-size: 24px;
@@ -590,19 +595,33 @@
     WT Charge
 </header>
 
+@php
+    $number = fn ($value, $decimals = 1) => preg_replace('/,0+$/', '', number_format($value, $decimals, ',', '.'));
+    $duration = fn (int $minutes) => $minutes < 60
+        ? "$minutes phút"
+        : intdiv($minutes, 60) . ' giờ' . ($minutes % 60 ? ' ' . $minutes % 60 . ' phút' : '');
+
+    $mapStops = array_map(fn ($stop) => [
+        'code' => $stop['code'],
+        'description' => 'Sạc ' . $number($stop['charge_kwh']) . ' kWh · ' . $duration($stop['charge_minutes']),
+    ], $stops);
+
+    $mapEnds = [
+        ['name' => $trip['origin_name'], 'lat' => $trip['origin_lat'], 'lng' => $trip['origin_lng'], 'type' => 'start', 'description' => 'Điểm xuất phát'],
+        ['name' => $trip['destination_name'], 'lat' => $trip['destination_lat'], 'lng' => $trip['destination_lng'], 'type' => 'destination', 'description' => 'Điểm đến'],
+    ];
+@endphp
+
 <main>
 
     <h1>Lập kế hoạch chuyến đi</h1>
 
-    <div class="demo-note">
-        <strong>Lưu ý:</strong>
-        Dữ liệu kết quả minh họa theo thiết kế Figma.
-        Bản đồ đang hiển thị tuyến mẫu TP Hồ Chí Minh – Đà Lạt,
-        chưa thay đổi theo thông tin nhập và chưa kết nối
-        thuật toán tính toán lộ trình.
-        Danh sách trạm sạc trên bản đồ được tải từ
-        bộ dữ liệu chung của dự án.
-    </div>
+    @unless ($trip['feasible'])
+        <div class="demo-note" role="alert">
+            <strong>Chưa lập được lịch trình.</strong>
+            {{ $trip['reason'] }}
+        </div>
+    @endunless
 
     <div class="top-layout">
 
@@ -616,7 +635,7 @@
                 Điểm xuất phát
             </label>
 
-            <input id="start" value="{{ request('start', 'TP Hồ Chí Minh') }}"
+            <input id="start" value="{{ $trip['origin_name'] }}"
                 readonly
             >
 
@@ -624,7 +643,7 @@
                 Điểm đến
             </label>
 
-            <input id="destination" value="{{ request('destination', 'Đà Lạt') }}"
+            <input id="destination" value="{{ $trip['destination_name'] }}"
                 readonly
             >
 
@@ -632,7 +651,7 @@
                 Loại xe
             </label>
 
-            <input id="vehicle" value="{{ collect(config('trip_vehicles'))->collapse()->get(request('vehicle', 'vf8'), 'Không xác định') }}"
+            <input id="vehicle" value="{{ $vehicle['name'] }}"
                 readonly
             >
 
@@ -640,11 +659,17 @@
                 Mức pin hiện tại (%)
             </label>
 
-            <input id="battery" type="number" value="{{ request('battery', 80) }}"
+            <input id="battery" type="number" value="{{ $input['battery'] }}"
                 readonly
             >
 
-            <a href="{{ route('trip-planner') }}"
+            <p class="map-note vehicle-specs">
+                Pin {{ $number($vehicle['battery_kwh']) }} kWh,
+                tiêu hao {{ $number($vehicle['consumption']) }} kWh/100 km
+                {{ $vehicle['vehicle_id'] ? '(xe của bạn).' : '(số tham khảo).' }}
+            </p>
+
+            <a href="{{ route('trip-planner', $input) }}"
                class="btn btn-full">
                 Tính toán lại
             </a>
@@ -657,7 +682,7 @@
 
             <div class="map-header">
 
-                <h2>Bản đồ lộ trình minh họa</h2>
+                <h2>Bản đồ lộ trình</h2>
 
                 <span class="map-badge">
                     Dữ liệu mô phỏng
@@ -667,7 +692,7 @@
 
             <div
                 id="trip-map"
-                aria-label="Bản đồ lộ trình chuyến đi minh họa"
+                aria-label="Bản đồ lộ trình chuyến đi"
             ></div>
 
             <!-- Map legend panel -->
@@ -677,7 +702,7 @@
                 <div class="legend-group">
 
                     <p class="legend-heading">
-                        Tuyến đường minh họa
+                        Lộ trình của bạn
                     </p>
 
                     <div class="map-legend">
@@ -758,11 +783,10 @@
             </div>
 
             <p class="map-note map-notice">
-                Đường nét đứt màu xanh và các điểm A, B,
-                1, 2 là tuyến đường minh họa.
-                Các chấm màu xanh lá, cam và đỏ là trạm sạc
-                từ bộ dữ liệu dự án, không phải dữ liệu
-                trạng thái theo thời gian thực.
+                Đường màu xanh nối các điểm mà lộ trình đi qua,
+                không vẽ theo từng khúc cua của đường thật.
+                Trạm, khoảng cách và trạng thái là dữ liệu mô phỏng
+                của dự án, không dùng để dẫn đường thực tế.
             </p>
 
             <p
@@ -775,6 +799,8 @@
 
     </div>
 
+    @if ($trip['feasible'])
+
     <!-- Trip summary -->
 
     <div class="section-heading">
@@ -782,7 +808,7 @@
         <h2>Kết quả chuyến đi</h2>
 
         <span class="map-badge">
-            Kết quả minh họa
+            Kết quả ước tính
         </span>
 
     </div>
@@ -790,35 +816,30 @@
     <div class="summary">
 
         <div class="stat">
-
             <span>Quãng đường</span>
-
-            <strong>310 km</strong>
-
+            <strong>{{ $number($trip['total_distance_km'], 0) }} km</strong>
         </div>
 
         <div class="stat">
-
-            <span>Thời gian</span>
-
-            <strong>6,5 giờ</strong>
-
+            <span>Tổng thời gian</span>
+            <strong>{{ $duration($trip['driving_minutes'] + $trip['charging_minutes']) }}</strong>
+            <p class="map-note">
+                Lái {{ $duration($trip['driving_minutes']) }},
+                sạc {{ $duration($trip['charging_minutes']) }}
+            </p>
         </div>
 
         <div class="stat">
-
-            <span>Năng lượng</span>
-
-            <strong>65 kWh</strong>
-
+            <span>Cần sạc thêm</span>
+            <strong>{{ $number($trip['total_charge_kwh']) }} kWh</strong>
         </div>
 
         <div class="stat">
-
             <span>Điểm sạc</span>
-
-            <strong>2 trạm</strong>
-
+            <strong>{{ count($stops) }} trạm</strong>
+            <p class="map-note">
+                Pin khi đến nơi: {{ $number($trip['arrival_battery_percent'], 0) }}%
+            </p>
         </div>
 
     </div>
@@ -828,69 +849,69 @@
     <section class="card">
 
         <div class="section-heading">
-
             <h2>Danh sách trạm sạc trên lộ trình</h2>
-
-            <span class="map-badge">
-                Minh họa
-            </span>
-
         </div>
 
-        <div class="stations">
+        @if ($stops)
 
-            <div class="station">
+            <div class="stations">
 
-                <div class="station-heading">
+                @foreach ($stops as $stop)
 
-                    <span class="station-number">1</span>
+                    <div class="station">
 
-                    <h3>Trạm sạc 1</h3>
+                        <div class="station-heading">
+                            <span class="station-number">{{ $loop->iteration }}</span>
+                            <h3>{{ $stop['name'] }}</h3>
+                        </div>
 
-                </div>
+                        <p>Cách điểm xuất phát: {{ $number($stop['distance_from_start_km'], 0) }} km</p>
 
-                <p>Vị trí: Điểm dừng thứ nhất</p>
+                        <p>Công suất: {{ $number($stop['power_kw'], 0) }} kW</p>
 
-                <p>Công suất: 60 kW</p>
+                        <p>
+                            Pin: {{ $number($stop['arrival_battery_percent'], 0) }}%
+                            &rarr; {{ $number($stop['departure_battery_percent'], 0) }}%
+                        </p>
 
-                <p>Năng lượng cần sạc: 15 kWh</p>
+                        <p>
+                            Sạc {{ $number($stop['charge_kwh']) }} kWh
+                            trong khoảng {{ $duration($stop['charge_minutes']) }}
+                        </p>
+
+                        @if ($stop['busy'])
+                            <p class="station-warning">
+                                Trạm đang bận, bạn có thể phải chờ.
+                            </p>
+                        @endif
+
+                    </div>
+
+                @endforeach
 
             </div>
 
-            <div class="station">
+        @else
 
-                <div class="station-heading">
+            <p>Xe đủ pin đi thẳng đến nơi, không cần dừng sạc.</p>
 
-                    <span class="station-number">2</span>
-
-                    <h3>Trạm sạc 2</h3>
-
-                </div>
-
-                <p>Vị trí: Điểm dừng thứ hai</p>
-
-                <p>Công suất: 60 kW</p>
-
-                <p>Năng lượng cần sạc: 10 kWh</p>
-
-            </div>
-
-        </div>
+        @endif
 
         <p class="map-note">
-            Các điểm dừng sạc trên đây là dữ liệu minh họa,
-            chưa được lựa chọn bằng thuật toán lập lịch trình.
+            Lộ trình có tổng thời gian lái và sạc nhỏ nhất,
+            mỗi lần dừng sạc đến 80% và luôn giữ lại ít nhất 15% pin.
         </p>
 
     </section>
 
     <!-- Charging package suggestion -->
 
+    @if ($stops)
+
     <section class="card">
 
         <div class="section-heading">
             <h2>Gợi ý gói sạc phù hợp</h2>
-            <span class="map-badge">Minh họa</span>
         </div>
 
         <div class="package">
@@ -930,18 +951,12 @@
 
                 <p>
                     Tổng năng lượng cần sạc thêm:
-                    {{ $demoChargingNeed }} kWh
-                </p>
-
-                <p class="package-note">
-                    Nhu cầu năng lượng là dữ liệu minh họa.
-                    Gói sạc được lựa chọn từ dữ liệu cửa hàng
-                    và sẽ cập nhật khi tích hợp thuật toán thực tế.
+                    {{ $number($trip['total_charge_kwh']) }} kWh
                 </p>
 
             </div>
 
-            <a href="{{ route('packages.index', ['need' => $demoChargingNeed]) }}"
+            <a href="{{ route('packages.index', ['need' => $trip['total_charge_kwh']]) }}"
                class="btn btn-outline">
                 Xem gói sạc
             </a>
@@ -949,6 +964,10 @@
         </div>
 
     </section>
+
+    @endif
+
+    @endif
 
     <!-- Save and history actions -->
 
@@ -984,7 +1003,7 @@
             <button
                 type="button"
                 disabled
-                title="Chưa có kết quả thực tế để lưu"
+                title="Đăng nhập để lưu chuyến đi"
             >
                 Lưu chuyến đi
             </button>
@@ -1038,38 +1057,28 @@
 
         }
 
-        // Temporary demonstration route.
-        // Replace with actual algorithm results later.
+        // Route returned by the routing algorithm (empty when no plan was found).
 
-        const demoRoute = [
-            {
-                name: 'TP Hồ Chí Minh',
-                lat: 10.8231,
-                lng: 106.6297,
-                type: 'start',
-                description: 'Điểm xuất phát minh họa'
-            },
-            {
-                name: 'Trạm sạc 1',
-                lat: 10.9574,
-                lng: 107.2260,
-                type: 'station',
-                description: 'Trạm giả định · 60 kW · Sạc 15 kWh'
-            },
-            {
-                name: 'Trạm sạc 2',
-                lat: 11.5475,
-                lng: 107.8078,
-                type: 'station',
-                description: 'Trạm giả định · 60 kW · Sạc 10 kWh'
-            },
-            {
-                name: 'Đà Lạt',
-                lat: 11.9404,
-                lng: 108.4583,
-                type: 'destination',
-                description: 'Điểm đến minh họa'
-            }
+        const route = @json($route);
+
+        const stops = @json($mapStops);
+
+        const [start, destination] = @json($mapEnds);
+
+        const routeMarkers = [
+            start,
+            ...stops.map(function (stop) {
+
+                return Object.assign(
+                    { type: 'station' },
+                    route.find(function (point) {
+                        return point.code === stop.code;
+                    }),
+                    stop
+                );
+
+            }),
+            destination
         ];
 
         // Initialize Leaflet map.
@@ -1231,21 +1240,20 @@
 
             });
 
-        // Draw the demonstration route.
+        // Draw the planned route.
 
-        const routeCoordinates = demoRoute.map(function (point) {
+        const routeCoordinates = route.map(function (point) {
 
             return [point.lat, point.lng];
 
         });
 
-        const routeLine = L.polyline(
+        L.polyline(
             routeCoordinates,
             {
                 color: '#0123a1',
                 weight: 4,
-                opacity: 0.9,
-                dashArray: '8, 6'
+                opacity: 0.9
             }
         ).addTo(routeLayer);
 
@@ -1253,7 +1261,7 @@
 
         let stopNumber = 0;
 
-        demoRoute.forEach(function (point) {
+        routeMarkers.forEach(function (point) {
 
             let markerLabel;
 
@@ -1321,7 +1329,7 @@
         L.control.layers(
             null,
             {
-                'Tuyến đường minh họa': routeLayer,
+                'Lộ trình': routeLayer,
                 'Trạm sạc từ bộ dữ liệu': stationLayer
             },
             {
@@ -1330,10 +1338,15 @@
             }
         ).addTo(map);
 
-        // Fit the map to the demonstration route.
+        // Fit the map to the route, or to both ends when there is no route.
 
         map.fitBounds(
-            routeLine.getBounds(),
+            L.latLngBounds(
+                routeCoordinates.concat([
+                    [start.lat, start.lng],
+                    [destination.lat, destination.lng]
+                ])
+            ),
             {
                 padding: [30, 30],
                 maxZoom: 12
