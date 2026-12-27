@@ -83,7 +83,16 @@ Route::get('/trip-planner/result', function (Request $request) {
         ], 422);
     }
 
-    return view('trip-planner-result');
+    $demoChargingNeed = 25.0;
+
+    $suggestedPackage = \App\Models\Package::smallestFor(
+        $demoChargingNeed
+    );
+
+    return view('trip-planner-result', [
+        'demoChargingNeed' => $demoChargingNeed,
+        'suggestedPackage' => $suggestedPackage,
+    ]);
 
 })->name('trip-planner.result');
 
@@ -133,12 +142,12 @@ Route::get('/trip-planner/history', function (Request $request) {
             'feasible' => true,
             'total_distance_km' => 310,
             'duration_hours' => 6.5,
-            'energy_kwh' => 65,
+            'energy_kwh' => 25,
             'stops_count' => 2,
             'vehicle_code' => 'vf8',
             'vehicle_name' => 'VinFast VF 8',
             'start_battery_percent' => 80,
-            'suggested_package' => '30 kWh',
+            'suggested_package' => \App\Models\Package::smallestFor(25.0)?->name,
         ],
     ];
 
