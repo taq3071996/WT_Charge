@@ -59,10 +59,13 @@ class PaymentService
             }
 
             if ($order->status !== Order::PENDING) {
-                // Khách đã trả tiền qua cổng cho đơn đã hủy hoặc đã trả trước đó:
-                // không cộng kWh, nhưng phải ghi lại để quản trị viên hoàn tiền.
-                if ($success && $payment->method !== 'test') {
-                    $payment->update($gateway + ['status' => Payment::REFUND_NEEDED, 'confirmed_at' => now()]);
+                // Đơn đã hủy hoặc đã trả trước đó thì không cộng kWh, nhưng vẫn ghi lại kết quả của cổng:
+                // khách đã trả tiền thì cần hoàn, giao dịch thất bại thì đóng lại.
+                if ($payment->method !== 'test') {
+                    $payment->update($gateway + [
+                        'status' => $success ? Payment::REFUND_NEEDED : Payment::FAILED,
+                        'confirmed_at' => now(),
+                    ]);
 
                     return $payment;
                 }
