@@ -1,0 +1,12 @@
+{
+  "port": 8100,
+  "mode": "standalone",
+  "web_url": "http://127.0.0.1:8000",
+  "internal_quota_key": "",
+  "internal_sessions_key": "",
+  "speedup": 60,
+  "auto_plug": true,
+  "auto_plug_seconds": 2,
+  "start_timeout_seconds": 60,
+  "kwh_value_vnd": 3800
+}
