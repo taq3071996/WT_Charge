@@ -1,10 +1,11 @@
 <?php
 
-namespace WtcApp;
+namespace App\Http\Controllers\App;
 
 use App\Models\ChargingSession;
 use App\Models\Station;
 use App\Models\Vehicle;
+use App\Services\Charging\CoreClient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

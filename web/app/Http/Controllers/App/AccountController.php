@@ -1,6 +1,6 @@
 <?php
 
-namespace WtcApp;
+namespace App\Http\Controllers\App;
 
 use App\Http\Controllers\Account\VehicleController;
 use App\Http\Controllers\Auth\AuthController;
@@ -8,6 +8,7 @@ use App\Models\Vehicle;
 use App\Services\Order\QuotaService;
 use App\Services\Order\VnpayService;
 use App\Services\Shop\Cart;
+use App\Services\Charging\CoreClient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

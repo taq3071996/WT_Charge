@@ -1,7 +1,8 @@
 <?php
 
-namespace WtcApp;
+namespace App\Http\Middleware;
 
+use App\Support\TouchOnlySessionHandler;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,6 +16,7 @@ class FreshSession
 {
     public function handle(Request $request, Closure $next): Response
     {
+        config(['app.debug' => false]); // App hay mở qua tunnel: API không trả chi tiết mã nguồn khi có lỗi
         $session = $request->session();
         $id = $session->getId();
         $response = $next($request);
@@ -22,9 +24,19 @@ class FreshSession
         // Phiên mới, hoặc vừa đăng nhập lại bằng "ghi nhớ", thì vẫn phải lưu như bình thường.
         if ($request->isMethod('GET') && $session->getId() === $id && ! Auth::viaRemember()
             && $session->getHandler()->read($id) !== '') {
-            $session->setHandler(new TouchOnlyHandler($session->getHandler()));
+            $session->setHandler(new TouchOnlySessionHandler($session->getHandler()));
         }
 
         return $response;
+    }
+
+    /** Trả lại nơi lưu gốc, phòng khi tiến trình phục vụ tiếp yêu cầu khác. */
+    public function terminate(Request $request): void
+    {
+        $handler = $request->hasSession() ? $request->session()->getHandler() : null;
+
+        if ($handler instanceof TouchOnlySessionHandler) {
+            $request->session()->setHandler($handler->inner);
+        }
     }
 }

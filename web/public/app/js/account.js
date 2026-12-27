@@ -24,7 +24,7 @@ export function account(ctx) {
     try {
       await api('/api/app/logout', { method: 'POST' });
       sessionStorage.removeItem('wtc_next');
-      location.replace('/#/login'); // nạp lại để xóa sạch dữ liệu của người vừa đăng xuất
+      location.replace('/app/#/login'); // nạp lại để xóa sạch dữ liệu của người vừa đăng xuất
       location.reload();
     } catch (err) { toast(err.message, true); }
   }));

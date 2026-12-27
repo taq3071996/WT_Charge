@@ -1,17 +1,20 @@
 <?php
 
-/* API riêng của App. Đăng nhập bằng cookie phiên và mã CSRF, giống hệt web. */
+/*
+ * API của App điện thoại (public/app). Đăng nhập bằng cookie phiên và mã CSRF, giống hệt web.
+ * Được nạp từ web.php bằng: require __DIR__.'/app.php';
+ */
 
+use App\Http\Controllers\App\AccountController;
+use App\Http\Controllers\App\ChargingController;
+use App\Http\Controllers\App\ShopController;
+use App\Http\Controllers\App\TripController;
 use App\Http\Middleware\EnsureCustomer;
 use App\Http\Middleware\ForceJson;
+use App\Http\Middleware\FreshSession;
 use Illuminate\Support\Facades\Route;
-use WtcApp\AccountController;
-use WtcApp\ChargingController;
-use WtcApp\FreshSession;
-use WtcApp\ShopController;
-use WtcApp\TripController;
 
-Route::prefix('api/app')->middleware([ForceJson::class, 'web', FreshSession::class])->group(function () {
+Route::prefix('api/app')->middleware([ForceJson::class, FreshSession::class])->group(function () {
     // Khách chưa đăng nhập cũng dùng được.
     Route::get('summary', [AccountController::class, 'summary']);
     Route::post('register', [AccountController::class, 'register'])->middleware('throttle:20,1');
@@ -20,6 +23,9 @@ Route::prefix('api/app')->middleware([ForceJson::class, 'web', FreshSession::cla
     Route::get('stations/{code}', [ChargingController::class, 'station'])->where('code', '[A-Za-z0-9_\-]{1,30}');
     Route::get('trip-options', [TripController::class, 'options']);
     Route::post('trips/plan', [TripController::class, 'plan'])->middleware('throttle:30,1');
+
+    // VNPay đưa khách về đây khi thanh toán từ App. Bảo vệ bằng chữ ký, như đường dẫn của web.
+    Route::get('vnpay/return', [ShopController::class, 'vnpayReturn'])->name('app.vnpay.return');
 
     Route::middleware('auth')->group(function () {
         Route::post('logout', [AccountController::class, 'logout']);

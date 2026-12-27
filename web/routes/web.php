@@ -30,6 +30,10 @@ Route::get('/admin', function () {
 })->middleware(['auth', EnsureAdmin::class])->name('admin.dashboard');
 
 require __DIR__.'/trips.php';
+
+// API của App điện thoại (public/app)
+require __DIR__.'/app.php';
+
 // Trang xem thử component dùng chung, chỉ có khi chạy local
 if (app()->isLocal()) {
     Route::view('/ui', 'ui')->name('ui');

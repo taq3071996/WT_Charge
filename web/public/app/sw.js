@@ -1,10 +1,10 @@
 /* Lưu khung giao diện để App mở được khi mất mạng. Dữ liệu (API) luôn lấy từ mạng, không lưu lại. */
-const CACHE = 'wtc-app-v2';
+const CACHE = 'wtc-app-v3';
 const SHELL = [
-  '/', '/app.css', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-180.png', '/icons/icon-192.png',
-  '/js/main.js', '/js/lib.js', '/js/auth.js', '/js/home.js', '/js/scan.js', '/js/charging.js', '/js/stations.js',
-  '/js/shop.js', '/js/trips.js', '/js/account.js', '/js/install.js',
-  '/vendor/jsQR.js', '/vendor/leaflet/leaflet.js', '/vendor/leaflet/leaflet.css',
+  '/app/', '/app/app.css', '/app/manifest.webmanifest', '/app/icons/icon.svg', '/app/icons/icon-180.png', '/app/icons/icon-192.png',
+  '/app/js/main.js', '/app/js/lib.js', '/app/js/auth.js', '/app/js/home.js', '/app/js/scan.js', '/app/js/charging.js', '/app/js/stations.js',
+  '/app/js/shop.js', '/app/js/trips.js', '/app/js/account.js', '/app/js/install.js',
+  '/app/libs/jsQR.js', '/app/libs/leaflet/leaflet.js', '/app/libs/leaflet/leaflet.css',
 ];
 
 self.addEventListener('install', (e) => {

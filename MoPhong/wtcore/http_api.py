@@ -2,7 +2,7 @@
 
 /api/...      dành cho App. Hai cách nhận ra người dùng:
               - standalone: token Bearer, tài khoản demo của Core
-              - laravel: máy chủ App (App/server) đã kiểm tra đăng nhập bằng tài khoản web,
+              - laravel: Laravel (web) đã kiểm tra đăng nhập bằng tài khoản web,
                 rồi gửi kèm X-App-Key và X-App-User. Core không có tài khoản riêng.
 /api/sim/...  dành cho trang điều khiển trụ, chỉ nhận lời gọi từ chính máy này
 /             trang điều khiển trụ (dashboard/)

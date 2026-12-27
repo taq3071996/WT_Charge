@@ -1,6 +1,6 @@
 <?php
 
-namespace WtcApp;
+namespace App\Services\Charging;
 
 use App\Models\User;
 use App\Models\Vehicle;
@@ -32,7 +32,7 @@ class CoreClient
 
         try {
             $response = Http::withHeaders($headers)->connectTimeout(2)->timeout(12)
-                ->send($method, rtrim(getenv('WTC_CORE_URL') ?: 'http://core:8100', '/').$path,
+                ->send($method, rtrim(config('core.url'), '/').$path,
                     $method === 'GET' ? [] : ['json' => (object) $body]);
         } catch (ConnectionException) {
             $this->fail(503, self::OFFLINE);
@@ -42,9 +42,9 @@ class CoreClient
             return $response->json('data');
         }
 
-        // Core không tin máy chủ App (sai khóa hoặc sai chế độ): lỗi cài đặt, không phải khách hết phiên đăng nhập.
+        // Core không tin Laravel (sai khóa hoặc sai chế độ): lỗi cài đặt, không phải khách hết phiên đăng nhập.
         if ($response->status() === 401) {
-            report(new \RuntimeException('Core từ chối App: '.$response->body()));
+            report(new \RuntimeException('Core từ chối Laravel: '.$response->body()));
             $this->fail(503, self::OFFLINE);
         }
 

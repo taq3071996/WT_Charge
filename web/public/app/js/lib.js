@@ -210,9 +210,9 @@ export function field(name, label, attrs = '', hint = '') {
 let leaflet;
 export function loadLeaflet() {
   leaflet ||= new Promise((resolve, reject) => {
-    document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">');
+    document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="/app/libs/leaflet/leaflet.css">');
     const s = document.createElement('script');
-    s.src = '/vendor/leaflet/leaflet.js';
+    s.src = '/app/libs/leaflet/leaflet.js';
     s.onload = () => resolve(window.L);
     s.onerror = () => { leaflet = null; reject(new Error('Không tải được bản đồ.')); };
     document.head.append(s);

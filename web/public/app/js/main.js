@@ -88,7 +88,7 @@ async function route() {
 
   try {
     if (!state.loaded) {
-      ctx.render('<div class="splash"><img src="/icons/icon.svg" alt="" width="84" height="84"></div>');
+      ctx.render('<div class="splash"><img src="/app/icons/icon.svg" alt="" width="84" height="84"></div>');
       await refresh();
       if (!ctx.alive()) return;
     }
@@ -127,4 +127,4 @@ network();
 window.addEventListener('hashchange', route);
 route();
 
-if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js').catch(() => { /* không bắt buộc */ });
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/app/sw.js').catch(() => { /* không bắt buộc */ });

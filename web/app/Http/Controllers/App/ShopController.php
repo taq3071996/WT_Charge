@@ -1,14 +1,17 @@
 <?php
 
-namespace WtcApp;
+namespace App\Http\Controllers\App;
 
+use App\Http\Controllers\Order\VnpayController;
 use App\Models\Order;
 use App\Models\Package;
+use App\Services\Order\OrderException;
 use App\Services\Order\OrderService;
 use App\Services\Order\PaymentService;
 use App\Services\Order\VnpayService;
 use App\Services\Shop\Cart;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /** Giỏ hàng, đặt hàng và thanh toán, dùng lại các service của web. */
@@ -120,15 +123,35 @@ class ShopController
 
         try {
             if ($method === 'vnpay') {
-                $url = $this->vnpay->start($order, $request->ip());
+                $url = $this->returnToApp($this->vnpay->start($order, $request->ip()));
             } else {
                 $this->payments->confirm($this->payments->start($order), true);
             }
-        } catch (\App\Services\Order\OrderException $e) {
+        } catch (OrderException $e) {
             $error = $e->getMessage();
         }
 
         return response()->json(['order' => $order->fresh()->only(['code', 'status']), 'redirect' => $url, 'error' => $error]);
+    }
+
+    /** GET /api/app/vnpay/return: xử lý như web, rồi mở màn hình đơn hàng trong App thay vì trang web. */
+    public function vnpayReturn(Request $request, VnpayController $web): RedirectResponse
+    {
+        $path = (string) parse_url($web->return($request)->getTargetUrl(), PHP_URL_PATH);
+
+        return redirect('/app/#'.(preg_match('#/orders/([A-Za-z0-9-]+)$#', $path, $match) ? "/order/$match[1]" : '/orders'));
+    }
+
+    /** Đổi địa chỉ quay về trong link VNPay sang App, rồi ký lại. */
+    private function returnToApp(string $url): string
+    {
+        [$base, $query] = explode('?', $url, 2);
+        parse_str($query, $params);
+        unset($params['vnp_SecureHash']);
+        $params['vnp_ReturnUrl'] = route('app.vnpay.return');
+        ksort($params);
+
+        return $base.'?'.http_build_query($params).'&vnp_SecureHash='.$this->vnpay->sign($params);
     }
 
     private function method(Request $request): string

@@ -10,7 +10,7 @@ function done() {
 const shell = (title, sub, inner) => `
   <div class="login">
     <div class="hero">
-      <img class="logo" src="/icons/icon.svg" alt="" width="72" height="72">
+      <img class="logo" src="/app/icons/icon.svg" alt="" width="72" height="72">
       <h1>WT Charge</h1>
       <p>Quét QR · Sạc xe · Trừ kWh từ gói đã mua</p>
     </div>

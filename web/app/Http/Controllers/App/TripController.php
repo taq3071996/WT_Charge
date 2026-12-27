@@ -1,6 +1,6 @@
 <?php
 
-namespace WtcApp;
+namespace App\Http\Controllers\App;
 
 use App\Models\Trip;
 use App\Services\Routing\RoadMap;

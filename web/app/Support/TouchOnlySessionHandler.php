@@ -1,14 +1,14 @@
 <?php
 
-namespace WtcApp;
+namespace App\Support;
 
 use Illuminate\Support\Facades\DB;
 use SessionHandlerInterface;
 
 /** Bọc nơi lưu phiên của Laravel: ghi thì chỉ cập nhật thời điểm hoạt động, giữ nguyên nội dung. */
-class TouchOnlyHandler implements SessionHandlerInterface
+class TouchOnlySessionHandler implements SessionHandlerInterface
 {
-    public function __construct(private SessionHandlerInterface $inner) {}
+    public function __construct(public readonly SessionHandlerInterface $inner) {}
 
     public function write(string $id, string $data): bool
     {

@@ -1,8 +1,8 @@
 """Kiểm thử App qua HTTP thật, cùng với web và Core đang chạy.
 
-    WTC_APP=http://127.0.0.1:8200 WTC_WEB=http://127.0.0.1:8000 python3 -m unittest discover -s App/tests -v
+    WTC_WEB=http://127.0.0.1:8011 python3 -m unittest discover -s web/tests/EndToEnd -v
 
-Test tạo tài khoản, đơn hàng và phiên sạc mới, nên hãy chạy trên CSDL thử (xem README), không chạy trên dữ liệu thật.
+Test tạo tài khoản, đơn hàng và phiên sạc mới, nên hãy chạy trên CSDL thử (xem docs/setup/app.md), không chạy trên dữ liệu thật.
 """
 
 from __future__ import annotations
@@ -19,8 +19,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-APP = os.environ.get("WTC_APP", "http://127.0.0.1:8210")
 WEB = os.environ.get("WTC_WEB", "http://127.0.0.1:8011")
+APP = os.environ.get("WTC_APP", WEB)
 PASSWORD = "matkhau123"
 
 

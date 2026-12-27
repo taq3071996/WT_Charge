@@ -12,7 +12,7 @@ git pull
 docker compose up -d --build --wait
 ```
 
-Lần đầu mất vài phút để tải. Xong thì mở http://localhost:8000. Các lần sau chỉ cần `docker compose up -d --wait`, mất vài giây.
+Lần đầu mất vài phút để tải. Xong thì mở http://localhost:8000. App điện thoại ở http://localhost:8000/app/, trang điều khiển trụ ở http://localhost:8100 (xem [app.md](app.md)). Các lần sau chỉ cần `docker compose up -d --wait`, mất vài giây.
 
 ## Các lệnh hay dùng
 
@@ -24,8 +24,8 @@ Lần đầu mất vài phút để tải. Xong thì mở http://localhost:8000.
 | Làm lại sạch từ đầu, **xóa cả dữ liệu và cấu hình** | `docker compose down -v`, rồi chạy lại lệnh ở mục trên |
 | Chạy thử luồng mua gói và sạc | `docker compose exec web php artisan demo:flow` |
 | Chạy test | `docker compose exec web php artisan test` |
-| Xem lỗi | `docker compose logs web` |
-| Lấy hai khóa để nối với core của Sơn | `docker compose exec web grep INTERNAL_ /data/.env` |
+| Xem lỗi | `docker compose logs web` (hoặc `core`) |
+| Xem hai khóa nối với core (Core trong Docker tự đọc) | `docker compose exec web grep INTERNAL_ /data/.env` |
 
 Tài khoản demo: `admin`, `an`, `binh`, `chi`, `dung` + `@wtcharge.test`, mật khẩu `demo12345`.
 
@@ -40,7 +40,7 @@ Tài khoản demo: `admin`, `an`, `binh`, `chi`, `dung` + `@wtcharge.test`, mậ
 | Lỗi | Cách sửa |
 | --- | --- |
 | `Cannot connect to the Docker daemon` hoặc `dockerDesktopLinuxEngine` | Chưa mở Docker Desktop |
-| `port is already allocated` | Đang có `php artisan serve` chạy, hãy tắt đi. Hoặc trong PowerShell: `$env:WEB_PORT=8001`, chạy lại, mở http://localhost:8001 |
+| `port is already allocated` | Đang có `php artisan serve` chạy, hãy tắt đi. Hoặc trong PowerShell: `$env:WEB_PORT=8001`, chạy lại, mở http://localhost:8001. Cổng 8100 bị chiếm thì đặt `CORE_PORT` |
 | Docker Desktop báo thiếu WSL | Mở PowerShell bằng quyền quản trị, chạy `wsl --install --no-distribution`, khởi động lại máy |
 | Sửa code mà web không đổi | Thiếu `--build` |
 

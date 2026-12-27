@@ -1,5 +1,7 @@
 # Thiết kế: App PWA WT Charge
 
+> **Cập nhật cuối ngày 27/12/2026 [Đã chốt]:** app đã gộp hẳn vào Laravel như phương án A ban đầu, mở ở `/app/`. Thư mục `App/` và cổng 8200 không còn. Các điểm "điều chỉnh" bên dưới về vị trí code và cổng chỉ còn giá trị lịch sử; phần giỏ hàng, dải thông báo và khóa gọi Core vẫn đúng. Cách chạy: `docs/setup/app.md`.
+
 Trạng thái: đã duyệt và đã làm, kèm điều chỉnh bên dưới. Ngày: 27/12/2026.
 
 > **Điều chỉnh khi duyệt [Đã chốt]: không sửa web Laravel hiện có.** Chỗ nào bên dưới khác với phần này thì theo phần này:
