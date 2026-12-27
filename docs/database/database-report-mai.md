@@ -61,7 +61,7 @@ Các phép thử gửi cùng lúc được chạy thủ công qua HTTP trên má
 
 ## 6. Giới hạn
 
-- Thanh toán chỉ chạy ở môi trường thử nghiệm. Kết quả VNPay được kiểm tra bằng chữ ký HMAC-SHA512, mới thử bằng dữ liệu tự ký trong test.
+- Thanh toán chỉ chạy ở môi trường thử nghiệm. Kết quả VNPay được kiểm tra bằng chữ ký HMAC-SHA512, đã thử thành công trên sandbox thật (đơn WT-1010 và WT-1011). IPN mới có test tự động.
 - Giá, hạn dùng và trạm sạc là số liệu giả định.
 - Chưa có hoàn tiền. Đơn đã thanh toán không hủy được.
 - Hai phiên sạc song song của một khách có thể vượt gói. Hệ thống ghi lại phần vượt chứ không ngăn trước.
