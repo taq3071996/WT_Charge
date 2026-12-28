@@ -1,0 +1,21 @@
+{
+  "id": "/app/",
+  "name": "WT Charge",
+  "short_name": "WT Charge",
+  "description": "Mua gói kWh, tìm trạm, quét QR và sạc xe điện",
+  "lang": "vi",
+  "start_url": "/app/#/home",
+  "scope": "/app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0123a1",
+  "theme_color": "#0123a1",
+  "icons": [
+    { "src": "/app/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Quét QR để sạc", "short_name": "Quét QR", "url": "/app/#/scan", "icons": [{ "src": "/app/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

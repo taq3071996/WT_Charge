@@ -1,12 +1,18 @@
 """HTTP API của Core (chỉ dùng thư viện chuẩn của Python).
 
-/api/...      dành cho App (đăng nhập bằng token Bearer)
+/api/...      dành cho App. Hai cách nhận ra người dùng:
+              - standalone: token Bearer, tài khoản demo của Core
+              - laravel: Laravel (web) đã kiểm tra đăng nhập bằng tài khoản web,
+                rồi gửi kèm X-App-Key và X-App-User. Core không có tài khoản riêng.
 /api/sim/...  dành cho trang điều khiển trụ, chỉ nhận lời gọi từ chính máy này
 /             trang điều khiển trụ (dashboard/)
 """
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import json
 import mimetypes
 import re
@@ -28,6 +34,11 @@ class ApiError(Exception):
         super().__init__(message)
         self.status = status
         self.extra = extra or {}
+
+
+def app_key(sessions_key: str) -> str:
+    """Khóa máy chủ App dùng để gọi Core, suy ra từ khóa hai bên đã có sẵn nên không phải cấu hình thêm."""
+    return hmac.new(sessions_key.encode(), b"wt-charge-app-gateway", hashlib.sha256).hexdigest()
 
 
 def make_handler(sim: Simulator):
@@ -86,7 +97,7 @@ def make_handler(sim: Simulator):
                 match = pattern.match(path)
                 if m == method and match:
                     try:
-                        if path.startswith("/api/sim/") and self.client_address[0] not in ("127.0.0.1", "::1"):
+                        if path.startswith("/api/sim/") and not sim.cfg.sim_from_docker and self.client_address[0] not in ("127.0.0.1", "::1"):
                             raise ApiError(403, "Trang điều khiển trụ chỉ dùng trên máy chạy Core.")
                         status, payload = getattr(self, name)(*match.groups())
                         return self._send(status, payload)
@@ -114,7 +125,23 @@ def make_handler(sim: Simulator):
                 raise ApiError(400, "Dữ liệu phải là một object JSON.")
             return data
 
+        def _from_app_server(self) -> bool:
+            key = sim.cfg.internal_sessions_key
+            given = self.headers.get("X-App-Key", "")
+            return bool(key) and hmac.compare_digest(given.encode(), app_key(key).encode())
+
         def _user(self) -> dict:
+            if sim.quota.name == "laravel":
+                if not self._from_app_server():
+                    raise ApiError(401, "Core chỉ nhận lời gọi từ máy chủ App.")
+                try:
+                    data = json.loads(base64.b64decode(self.headers.get("X-App-User", ""), validate=True))
+                    user = {"id": int(data["id"]), "email": str(data["email"]), "name": str(data["name"]),
+                            "role": str(data["role"]), "battery_kwh": float(data["battery_kwh"])}
+                except (ValueError, KeyError, TypeError):
+                    raise ApiError(401, "Bạn cần đăng nhập lại.")
+                sim.store.remember_account(user)
+                return user
             auth = self.headers.get("Authorization", "")
             token = auth[7:] if auth.startswith("Bearer ") else ""
             user = sim.store.user_for_token(token) if token else None
@@ -152,6 +179,8 @@ def make_handler(sim: Simulator):
 
         @route("POST", "/api/auth/login")
         def login(self):
+            if sim.quota.name == "laravel":
+                raise ApiError(403, "Hãy đăng nhập trên App bằng tài khoản web.")
             data = self._json()
             account = sim.store.account_by_email(str(data.get("email", "")))
             if account is None or not check_password(str(data.get("password", "")), account["password"]):
@@ -190,7 +219,8 @@ def make_handler(sim: Simulator):
 
         @route("GET", "/api/stations")
         def stations(self):
-            self._user()
+            if not self._from_app_server():  # App cho khách chưa đăng nhập xem trạm
+                self._user()
             q = (self.query.get("q", [""])[0]).strip().lower()
             rows = []
             with sim.lock:
@@ -201,7 +231,20 @@ def make_handler(sim: Simulator):
                                if sim.connectors[(st["code"], n)]["status"] in ("Available", "Preparing")
                                and not sim.connectors[(st["code"], n)]["external"])
                     rows.append({**sim.station_view(st), "free_ports": free})
-            return 200, {"data": rows[:60]}
+            return 200, {"data": rows}
+
+        @route("GET", r"/api/stations/([A-Za-z0-9_\-]{1,30})")
+        def station(self, code):
+            if not self._from_app_server():
+                self._user()
+            with sim.lock:
+                st = sim.stations.get(code)
+                if st is None:
+                    raise ApiError(404, f"Không tìm thấy trạm {code}.")
+                ports = [sim.connector_view(sim.connectors[(code, n)]) for n in range(1, st["total_ports"] + 1)]
+                for port in ports:
+                    port.pop("session_id")  # mã phiên của khách khác
+                return 200, {"data": {**sim.station_view(st), "connectors": ports}}
 
         @route("POST", "/api/qr/resolve")
         def resolve_qr(self):
@@ -244,6 +287,13 @@ def make_handler(sim: Simulator):
             s = sim.stop_session(user, int(sid), "user")
             with sim.lock:
                 return 200, {"data": sim.session_view(s)}
+
+        @route("GET", "/api/my/active-session")
+        def my_active_session(self):
+            user = self._user()
+            with sim.lock:
+                s = sim.active_session_for(user["id"])
+                return 200, {"data": sim.session_view(s) if s else None}
 
         @route("GET", "/api/my/sessions")
         def my_sessions(self):

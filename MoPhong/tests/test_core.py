@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import random
 import sys
@@ -16,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from wtcore.config import Config  # noqa: E402
-from wtcore.http_api import make_server  # noqa: E402
+from wtcore.http_api import app_key, make_server  # noqa: E402
 from wtcore.quota import LocalQuota, QuotaError  # noqa: E402
 from wtcore.simulator import ChargingError, Simulator, parse_qr  # noqa: E402
 from wtcore.store import Store  # noqa: E402
@@ -273,6 +274,68 @@ class HttpTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(len(state["stations"]), 100)
         self.assertEqual(state["mode"], "standalone")
+
+
+class FakeWebQuota(LocalQuota):
+    """Giữ kWh cục bộ nhưng đóng vai web, để thử phần nhận người dùng ở chế độ laravel."""
+
+    name = "laravel"
+
+
+class AppGatewayTest(HttpTest):
+    """Chế độ laravel: Core chỉ tin người dùng do máy chủ App gửi kèm khóa đúng."""
+
+    KEY = "khoa-phien-sac"
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.sim.quota = FakeWebQuota(cls.sim.store, cls.clock)
+        cls.sim.cfg.internal_sessions_key = cls.KEY
+
+    def app_call(self, method, path, body=None, user=2, key=None):
+        info = {"id": user, "email": f"khach{user}@web.test", "name": "Khách Mới", "role": "customer", "battery_kwh": 50}
+        headers = {"Content-Type": "application/json", "X-App-Key": app_key(self.KEY) if key is None else key}
+        if user:
+            headers["X-App-User"] = base64.b64encode(json.dumps(info).encode()).decode()
+        req = urllib.request.Request(self.base + path, method=method, headers=headers,
+                                     data=json.dumps(body).encode() if body is not None else None)
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read())
+
+    def test_app_flow(self):
+        code, no = next((c["station_code"], c["no"]) for c in self.sim.connectors.values() if c["status"] == "Available")
+        body = {"station_code": code, "connector": no, "idempotency_key": "app-1"}
+        status, s = self.app_call("POST", "/api/sessions", body)
+        self.assertEqual(status, 201, s)
+        self.assertEqual(s["data"]["battery_kwh"], 50)
+        self.assertEqual(self.app_call("POST", "/api/sessions", body)[1]["data"]["id"], s["data"]["id"])
+        self.assertEqual(self.app_call("GET", "/api/my/active-session")[1]["data"]["id"], s["data"]["id"])
+        self.assertEqual(self.app_call("GET", f"/api/sessions/{s['data']['id']}", user=3)[0], 404)
+        self.assertEqual(self.app_call("POST", f"/api/sessions/{s['data']['id']}/stop")[0], 200)
+        self.assertIsNone(self.app_call("GET", "/api/my/active-session")[1]["data"])
+
+    def test_rejects_wrong_key_and_own_login(self):
+        self.assertEqual(self.app_call("GET", "/api/my/active-session", key="sai")[0], 401)
+        self.assertEqual(self.app_call("GET", "/api/my/active-session", key="")[0], 401)
+        self.assertEqual(self.app_call("GET", "/api/my/active-session", user=None)[0], 401)
+        self.assertEqual(self.call("GET", "/api/stations")[0], 401)
+        status, _ = self.call("POST", "/api/auth/login", {"email": "an@wtcharge.test", "password": "demo12345"})
+        self.assertEqual(status, 403)
+
+    def test_dashboard_state(self):
+        self.app_call("GET", "/api/my/active-session", user=77)
+        self.assertIn("khach77@web.test", [a["email"] for a in self.sim.dashboard_state()["accounts"]])
+
+    def test_guest_sees_stations(self):
+        status, body = self.app_call("GET", "/api/stations", user=None)
+        self.assertEqual((status, len(body["data"])), (200, 100))
+        status, body = self.app_call("GET", f"/api/stations/{body['data'][0]['code']}", user=None)
+        self.assertEqual(status, 200)
+        self.assertNotIn("session_id", body["data"]["connectors"][0])
 
 
 if __name__ == "__main__":

@@ -30,3 +30,8 @@
 - **Giai đoạn 4 (25/12/2026):** dùng AI để viết trang mô phỏng phiên sạc. Mai tự chạy thử với core của Sơn trên máy.
 - **Giai đoạn 5 (25/12/2026):** dùng AI để viết dữ liệu demo và báo cáo phần CSDL.
 - **Đọc PR của Tài (26/12/2026):** dùng AI để đọc và chạy thử PR #17 trước khi duyệt.
+
+## Mai Hải Sơn - Core liên kết trụ sạc (mô phỏng)
+
+- **Mô phỏng trụ và App (25/12/2026):** dùng AI (Claude Code) để viết bản mô phỏng trụ sạc và Core trong `MoPhong/` (trạng thái cổng theo OCPP 1.6 rút gọn, công tơ kWh, tự dừng khi hết gói, trừ kWh qua API nội bộ của web) và webapp giao diện điện thoại trong `App/` (đọc ảnh QR `WTC:mã trạm:số cổng`, liên kết trụ, theo dõi phiên, biên nhận). Logic trừ kWh được đối chiếu với `QuotaService` của Mai; có 14 test tự động và đã chạy thử trọn luồng trên máy cá nhân.
+- **Sửa lỗi VNPay (27/12/2026):** dùng AI (Claude Code) để đọc PR #20, viết test tái hiện lỗi 422 khi giao dịch thứ hai thất bại sau khi đơn đã thanh toán, và sửa `PaymentService`.

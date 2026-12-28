@@ -1,5 +1,5 @@
-# Chạy web WT Charge bằng một lệnh: docker compose up -d --build
-# Mở http://localhost:8000
+# Chạy web, App và Core bằng một lệnh: docker compose up -d --build --wait
+# Web: http://localhost:8000    App: http://localhost:8000/app/
 name: wt-charge
 
 services:
@@ -14,7 +14,11 @@ services:
     environment:
       WEB_PORT: ${WEB_PORT:-8000}
       # Xử lý nhiều yêu cầu cùng lúc
-      PHP_CLI_SERVER_WORKERS: 4
+      # Core gọi ngược lại web trong lúc web đang chờ Core, nên cần nhiều hơn một tiến trình
+      PHP_CLI_SERVER_WORKERS: 8
+      WTC_CORE_URL: http://core:8100
+      # Cổng chỉ mở ở 127.0.0.1, nên bên gọi luôn là máy này hoặc tunnel HTTPS
+      TRUSTED_PROXIES: "*"
     volumes:
       - web_data:/data
     restart: unless-stopped
@@ -24,6 +28,39 @@ services:
       timeout: 5s
       retries: 20
       start_period: 40s
+
+  # Core mô phỏng trụ sạc. Trang điều khiển trụ: http://localhost:8100
+  core:
+    image: python:3.13-alpine
+    working_dir: /repo/MoPhong
+    command: ["sh", "docker-start.sh"]
+    init: true
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      # Trang điều khiển trụ không có đăng nhập, nên chỉ mở trên máy mình.
+      - "127.0.0.1:${CORE_PORT:-8100}:8100"
+    environment:
+      PYTHONDONTWRITEBYTECODE: 1
+      WTC_HOST: 0.0.0.0
+      WTC_PORT: 8100
+      WTC_MODE: laravel
+      WTC_WEB_URL: http://web:8000
+      WTC_SIM_FROM_DOCKER: "true"
+      WTC_STATE_FILE: /state/state.json
+    volumes:
+      - ./MoPhong:/repo/MoPhong:ro
+      - ./web/database/data:/repo/web/database/data:ro
+      - ${CORE_DATA:-./MoPhong/data}:/state
+      - web_data:/data:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8100/"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
 
 volumes:
   web_data:

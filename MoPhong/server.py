@@ -56,7 +56,10 @@ def main() -> None:
     print(f"WT Charge Core mô phỏng | chế độ: {cfg.mode} | {len(sim.stations)} trạm, {ports} cổng | speedup x{cfg.speedup:g}")
     print(f"  Trang điều khiển trụ: http://{cfg.host}:{cfg.port}/")
     print(f"  API cho App:          http://{cfg.host}:{cfg.port}/api/")
-    print(f"  Tài khoản demo: an@wtcharge.test / {DEMO_PASSWORD} (cũng có binh, chi, dung)")
+    if cfg.mode == "standalone":
+        print(f"  Tài khoản demo: an@wtcharge.test / {DEMO_PASSWORD} (cũng có binh, chi, dung)")
+    else:
+        print("  Tài khoản: dùng chung với web, đăng nhập trên App")
     print("  Ctrl+C để dừng.")
     try:
         server.serve_forever()

@@ -1,2 +1,4 @@
 # File .cmd phai giu xuong dong CRLF, neu khong cmd.exe chay sai
 *.cmd text eol=crlf
+# File .sh chay trong container Linux nen phai giu LF, ke ca khi clone tren Windows
+*.sh text eol=lf

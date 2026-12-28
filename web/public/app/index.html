@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0123a1">
+  <meta name="description" content="Mua gói kWh, tìm trạm, quét QR và sạc xe điện với WT Charge">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="WT Charge">
+  <script>if (location.pathname !== '/app/') location.replace('/app/' + location.search + location.hash);</script>
+  <title>WT Charge</title>
+  <link rel="manifest" href="/app/manifest.webmanifest">
+  <link rel="icon" href="/app/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/app/icons/icon-180.png">
+  <link rel="stylesheet" href="/app/app.css">
+</head>
+<body>
+  <div class="device">
+    <div class="app" id="app">
+      <div class="offline" id="offline" role="status" hidden>Đang mất mạng. Dữ liệu có thể chưa mới.</div>
+      <main class="screen" id="screen" tabindex="-1"></main>
+      <nav class="tabbar" id="tabbar" aria-label="Điều hướng chính">
+        <a href="#/home" data-tab="home"><span class="ic" data-icon="home"></span>Trang chủ</a>
+        <a href="#/stations" data-tab="stations"><span class="ic" data-icon="pin"></span>Trạm</a>
+        <a href="#/scan" data-tab="scan" class="scan-tab"><span class="scan-btn" data-icon="qr" data-size="28"></span>Quét QR</a>
+        <a href="#/packages" data-tab="packages"><span class="ic" data-icon="box"></span>Gói sạc</a>
+        <a href="#/account" data-tab="account"><span class="ic" data-icon="user"></span>Tài khoản</a>
+      </nav>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript>App cần bật JavaScript để chạy.</noscript>
+  <script src="/app/libs/jsQR.js" defer></script>
+  <script type="module" src="/app/js/main.js"></script>
+</body>
+</html>

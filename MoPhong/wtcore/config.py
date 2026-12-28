@@ -35,6 +35,10 @@ class Config:
     # Giá trị quy đổi 1 kWh ra tiền để hiển thị (gói Phổ thông 380.000 đ / 100 kWh).
     kwh_value_vnd: int = 3800
 
+    # Trang điều khiển trụ chỉ nhận lời gọi từ chính máy chạy Core. Trong Docker, trình duyệt trên máy
+    # đi vào qua cổng của Docker nên có địa chỉ khác; compose bật cờ này và chỉ mở cổng ở 127.0.0.1.
+    sim_from_docker: bool = False
+
     stations_csv: str = "../web/database/data/stations.csv"
     state_file: str = "data/state.json"
     tick_seconds: float = 0.5

@@ -134,6 +134,28 @@ class VnpayTest extends OrderTestCase
         $this->assertSame(0, UserPackage::count());
     }
 
+    public function test_failed_second_payment_after_order_is_paid_is_closed_quietly(): void
+    {
+        $first = $this->vnpayPayment();
+        $order = $first->order;
+        $payments = app(PaymentService::class);
+        [$viaIpn, $viaReturn] = [$payments->start($order, 'vnpay'), $payments->start($order, 'vnpay')];
+        $this->getJson('/payments/vnpay/ipn?'.$this->vnpayResult($first))->assertJson(['RspCode' => '00']);
+
+        // Khách mở nhiều trang VNPay: trả xong ở trang đầu, rồi hủy ở các trang còn lại.
+        $cancelled = ['vnp_ResponseCode' => '24', 'vnp_TransactionStatus' => '02'];
+        $this->getJson('/payments/vnpay/ipn?'.$this->vnpayResult($viaIpn, $cancelled))->assertExactJson(['RspCode' => '00', 'Message' => 'Confirm Success']);
+
+        config(['vnpay.confirm_on_return' => true]);
+        $this->actingAs($this->user)->get('/payments/vnpay/return?'.$this->vnpayResult($viaReturn, $cancelled))->assertRedirect("/orders/{$order->code}");
+
+        $this->assertSame('failed', $viaIpn->refresh()->status);
+        $this->assertSame('failed', $viaReturn->refresh()->status);
+        $this->assertSame('24', $viaIpn->gateway_response_code);
+        $this->assertSame('paid', $order->refresh()->status);
+        $this->assertSame(1, UserPackage::count());
+    }
+
     public function test_customer_cannot_confirm_a_vnpay_payment_by_hand(): void
     {
         $payment = $this->vnpayPayment();
