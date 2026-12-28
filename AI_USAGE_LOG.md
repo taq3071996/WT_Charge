@@ -30,6 +30,7 @@
 - **Giai đoạn 4 (25/12/2026):** dùng AI để viết trang mô phỏng phiên sạc. Mai tự chạy thử với core của Sơn trên máy.
 - **Giai đoạn 5 (25/12/2026):** dùng AI để viết dữ liệu demo và báo cáo phần CSDL.
 - **Đọc PR của Tài (26/12/2026):** dùng AI để đọc và chạy thử PR #17 trước khi duyệt.
+- **Sau kiểm thử, D15 (28/12/2026):** dùng AI để chuyển trang mô phỏng phiên sạc sang layout chung và viết test.
 
 ## Mai Hải Sơn - Core liên kết trụ sạc (mô phỏng)
 
