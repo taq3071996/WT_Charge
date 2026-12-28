@@ -1,111 +1,100 @@
+@extends('layouts.app')
 
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chi tiết chuyến đi - WT Charge</title>
+@section('title', 'Chi tiết chuyến đi')
 
+@section('full')
     <style>
-        * { box-sizing: border-box; }
+        .trip-page {
+            /* Tailwind bỏ khoảng cách mặc định của các thẻ này, đặt lại cho nội dung trang. */
+            h1, h2, h3 { font-weight: bold; line-height: 1.3; }
+            h1 { margin: 0 0 20px; font-size: 32px; }
+            h2 { margin: 0 0 16px; font-size: 24px; }
+            h3 { margin: 0 0 12px; font-size: 18px; }
+            p { margin: 12px 0; }
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f5f7fa;
-            color: #1f2937;
-        }
-
-        header {
-            background: white;
-            padding: 20px 5%;
-            color: #0123a1;
-            font-size: 22px;
-            font-weight: bold;
-        }
-
-        main {
-            max-width: 1000px;
-            margin: auto;
-            padding: 24px;
-        }
-
-        h1, h2 { color: #0123a1; }
-
-        .card {
-            background: white;
-            padding: 24px;
-            border-radius: 12px;
-            border: 1px solid #e5e7eb;
-            margin-bottom: 20px;
-            overflow-wrap: anywhere;
-        }
-
-        .summary {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 15px;
-        }
-
-        .stat {
-            background: #f5f7fa;
-            padding: 16px;
-            border-radius: 8px;
-        }
-
-        .stat strong {
-            display: block;
-            color: #0123a1;
-            margin-top: 8px;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 8px 14px;
-            border-radius: 20px;
-            background: #dcfce7;
-            color: #166534;
-            font-weight: bold;
-        }
-
-        .badge-danger {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .btn {
-            display: inline-block;
-            padding: 12px 20px;
-            background: #ff8b26;
-            color: #111827;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: bold;
-            margin: 5px 8px 5px 0;
-        }
-
-        .stop {
-            background: #f5f7fa;
-            padding: 16px;
-            border-radius: 8px;
-            margin-bottom: 12px;
-        }
-
-        @media (max-width: 600px) {
-            .summary {
-                grid-template-columns: 1fr;
+            & {
+                margin: 0;
+                color: #1f2937;
             }
 
-            main { padding: 16px; }
+            & {
+                max-width: 72rem;
+                margin: auto;
+                padding: 24px;
+            }
+
+            h1, h2 { color: #0123a1; }
+
+            .card {
+                background: white;
+                padding: 24px;
+                border-radius: 12px;
+                border: 1px solid #e5e7eb;
+                margin-bottom: 20px;
+                overflow-wrap: anywhere;
+            }
+
+            .summary {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 15px;
+            }
+
+            .stat {
+                background: #f5f7fa;
+                padding: 16px;
+                border-radius: 8px;
+            }
+
+            .stat strong {
+                display: block;
+                color: #0123a1;
+                margin-top: 8px;
+            }
+
+            .badge {
+                display: inline-block;
+                padding: 8px 14px;
+                border-radius: 20px;
+                background: #dcfce7;
+                color: #166534;
+                font-weight: bold;
+            }
+
+            .badge-danger {
+                background: #fee2e2;
+                color: #991b1b;
+            }
+
+            .btn {
+                display: inline-block;
+                padding: 12px 20px;
+                background: #ff8b26;
+                color: #111827;
+                border-radius: 6px;
+                text-decoration: none;
+                font-weight: bold;
+                margin: 5px 8px 5px 0;
+            }
+
+            .stop {
+                background: #f5f7fa;
+                padding: 16px;
+                border-radius: 8px;
+                margin-bottom: 12px;
+            }
+
+            @media (max-width: 600px) {
+                .summary {
+                    grid-template-columns: 1fr;
+                }
+
+                & { padding: 16px; }
+            }
         }
     </style>
-</head>
 
-<body>
-
-<header>WT Charge</header>
-
-<main>
+<div class="trip-page">
 
     <h1>Chi tiết chuyến đi</h1>
 
@@ -280,8 +269,5 @@
     <a href="{{ route('trip-planner') }}" class="btn">
         Lập chuyến đi mới
     </a>
-
-</main>
-
-</body>
-</html>
+</div>
+@endsection
