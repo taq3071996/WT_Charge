@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Account\VehicleController;
 use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -18,9 +19,11 @@ require __DIR__.'/internal.php';
 // Các trang cửa hàng (Tài)
 require __DIR__.'/shop.php';
 
-Route::get('/account', function () {
-    return view('account.index');
-})->middleware('auth')->name('account');
+// Tài khoản và xe của tôi
+Route::middleware('auth')->group(function () {
+    Route::get('/account', [VehicleController::class, 'index'])->name('account');
+    Route::resource('account/vehicles', VehicleController::class)->only(['store', 'update', 'destroy']);
+});
 
 Route::get('/admin', function () {
     return view('admin.index');
