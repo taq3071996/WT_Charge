@@ -20,7 +20,9 @@ class TripLayoutTest extends TestCase
         $input = ['start' => 'TP Hồ Chí Minh', 'destination' => 'Đà Lạt', 'vehicle' => 'vf9', 'battery' => 60];
 
         $this->actingAs($user)->get(route('trip-planner.result', $input))->assertOk();
-        $this->followingRedirects()->post(route('trip-planner.save'))->assertOk()->assertSee('Đã lưu chuyến đi thành công.');
+        $this->followingRedirects()->post(route('trip-planner.save'), [
+        'result_token' => session('trip_planner_result.result_token'),
+        ])->assertOk()->assertSee('Đã lưu chuyến đi thành công.');
 
         foreach ([
             route('trip-planner') => 200,

@@ -984,6 +984,7 @@
             >
 
                 @csrf
+                <input type="hidden" name="result_token" value="{{ $resultToken }}">
 
                 <button type="submit">
                     Lưu chuyến đi

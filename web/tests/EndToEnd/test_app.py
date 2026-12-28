@@ -265,7 +265,9 @@ class TripTest(unittest.TestCase):
         app, _ = app_user()
         self.assertEqual(app.api("POST", "/api/app/trips")[0], 409)
         plan = app.api("POST", "/api/app/trips/plan", self.TRIP)[1]
-        status, saved = app.api("POST", "/api/app/trips")
+        status, saved = app.api("POST", "/api/app/trips", {
+            "result_token": plan["result_token"]
+        })
         self.assertEqual(status, 201)
         trip = app.api("GET", f"/api/app/trips/{saved['id']}")[1]
         self.assertEqual(len(trip["stops"]), len(plan["stops"]))

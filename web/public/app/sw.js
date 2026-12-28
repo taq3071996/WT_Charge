@@ -1,5 +1,5 @@
 /* Lưu khung giao diện để App mở được khi mất mạng. Dữ liệu (API) luôn lấy từ mạng, không lưu lại. */
-const CACHE = 'wtc-app-v3';
+const CACHE = 'wtc-app-v4';
 const SHELL = [
   '/app/', '/app/app.css', '/app/manifest.webmanifest', '/app/icons/icon.svg', '/app/icons/icon-180.png', '/app/icons/icon-192.png',
   '/app/js/main.js', '/app/js/lib.js', '/app/js/auth.js', '/app/js/home.js', '/app/js/scan.js', '/app/js/charging.js', '/app/js/stations.js',

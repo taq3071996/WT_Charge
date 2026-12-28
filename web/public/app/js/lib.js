@@ -24,11 +24,11 @@ export function clock(sec) {
 }
 
 /** Nhận giây (Core) hoặc chuỗi ISO (Laravel). */
-export function dateText(t, withTime = true) {
+export function dateText(t, withTime = true, timeZone = undefined) {
   if (!t) return '';
   const d = new Date(typeof t === 'number' ? t * 1000 : t);
-  const day = d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  return withTime ? `${d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} ${day}` : day;
+  const day = d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone });
+  return withTime ? `${d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone })} ${day}` : day;
 }
 
 const PATHS = {

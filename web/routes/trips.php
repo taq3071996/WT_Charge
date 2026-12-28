@@ -55,12 +55,12 @@ Route::get('/trip-planner/result', function (Request $request, TripPlanningServi
         'start' => 'required|string|max:150',
         'destination' => 'required|string|max:150|different:start',
         'vehicle' => [
-        'required',
-        'string',
-        \Illuminate\Validation\Rule::in(
-            array_map('strval', array_keys($vehicles))
-        ),
-    ],
+            'required',
+            'string',
+            \Illuminate\Validation\Rule::in(
+                array_map('strval', array_keys($vehicles))
+            ),
+        ],
         'battery' => 'required|integer|min:0|max:100',
     ], [
         'start.required' => 'Vui lòng nhập điểm xuất phát.',
@@ -80,6 +80,7 @@ Route::get('/trip-planner/result', function (Request $request, TripPlanningServi
         'battery.min' => 'Mức pin không được nhỏ hơn 0%.',
         'battery.max' => 'Mức pin không được vượt quá 100%.',
     ]);
+
     $validator->after(function ($validator) use ($input, $planning, $locate) {
         if ($validator->errors()->has('start') ||
             $validator->errors()->has('destination')) {
@@ -151,9 +152,14 @@ Route::get('/trip-planner/result', function (Request $request, TripPlanningServi
         (float) $input['battery']
     );
 
-    // Giữ kết quả trong phiên để nút "Lưu chuyến đi" dùng, không tin số liệu gửi từ trình duyệt.
+    // Giữ kết quả trong phiên để nút "Lưu chuyến đi" dùng.
+    $resultToken = null;
+
     if ($request->user()) {
+        $resultToken = (string) \Illuminate\Support\Str::uuid();
+
         $request->session()->put('trip_planner_result', [
+            'result_token' => $resultToken,
             'is_demo' => false,
             'user_id' => $request->user()->id,
             'data' => $result['data'],
@@ -162,6 +168,7 @@ Route::get('/trip-planner/result', function (Request $request, TripPlanningServi
     }
 
     return view('trip-planner-result', [
+        'resultToken' => $resultToken,
         'input' => $input,
         'vehicle' => $vehicle,
         'trip' => $result['data'],
@@ -188,7 +195,7 @@ Route::get('/trip-planner/history', function (Request $request) {
                     'id' => $trip->id,
                     'origin_name' => $trip->origin_name,
                     'destination_name' => $trip->destination_name,
-                    'created_at' => $trip->created_at->format('d/m/Y'),
+                    'created_at' => $trip->created_at->copy()->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y'),
                     'feasible' => $trip->feasible,
                     'reason' => $trip->reason,
                     'total_distance_km' => $trip->total_distance_km,
@@ -199,7 +206,7 @@ Route::get('/trip-planner/history', function (Request $request) {
                             : null,
                     'energy_kwh' => $trip->total_charge_kwh,
                     'stops_count' => $trip->stops_count,
-                    'vehicle_name' => $trip->vehicle?->name,
+                    'vehicle_name' => $trip->vehicle_name ?? $trip->vehicle?->name,
                     'start_battery_percent' => $trip->start_battery_percent,
                     'suggested_package' => $trip->suggestedPackage?->name,
                 ];
@@ -235,7 +242,6 @@ Route::get('/trip-planner/history', function (Request $request) {
 
 })->name('trip-planner.history');
 
-
 Route::get('/trip-planner/history/{trip}', function (
     Request $request,
     \App\Models\Trip $trip
@@ -256,6 +262,7 @@ Route::get('/trip-planner/history/{trip}', function (
     ]);
 
 })->middleware('auth')->name('trip-planner.detail');
+
 Route::post('/trip-planner/save', function (Request $request) {
 
     $result = $request->session()->get('trip_planner_result');
@@ -264,7 +271,10 @@ Route::post('/trip-planner/save', function (Request $request) {
         !is_array($result) ||
         ($result['is_demo'] ?? true) !== false ||
         ($result['user_id'] ?? null) !== $request->user()->id ||
-        !is_array($result['data'] ?? null)
+        !is_array($result['data'] ?? null) ||
+        !is_string($request->input('result_token')) ||
+        !is_string($result['result_token'] ?? null) ||
+        $request->input('result_token') !== $result['result_token']
     ) {
         return redirect()
             ->route('trip-planner')

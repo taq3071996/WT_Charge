@@ -14,7 +14,7 @@ use Illuminate\Validation\Rule;
 /** Lịch trình chuyến đi. Quy tắc kiểm tra theo routes/trips.php của web, thuật toán dùng chung. */
 class TripController
 {
-    private const SESSION_KEY = 'trip_planner_result'; // cùng tên và cấu trúc với web
+    private const SESSION_KEY = 'app_trip_planner_result'; // Tách session PWA khỏi web
 
     public function __construct(private TripPlanningService $planning) {}
 
@@ -75,8 +75,12 @@ class TripController
         $result = $this->planning->plan($places['start'], $places['destination'], $vehicles[$input['vehicle']], (float) $input['battery']);
 
         // Giữ kết quả trong phiên để lúc lưu không phải tin số liệu trình duyệt gửi lên.
+        $resultToken = null;
+
         if ($request->user()) {
+            $resultToken = (string) \Illuminate\Support\Str::uuid();
             $request->session()->put(self::SESSION_KEY, [
+                'result_token' => $resultToken,
                 'is_demo' => false,
                 'user_id' => $request->user()->id,
                 'data' => $result['data'],
@@ -90,15 +94,25 @@ class TripController
             'route' => $result['route'],
             'package' => $result['package']?->only(['id', 'name', 'kwh', 'price']),
             'rough_places' => $result['roughPlaces'],
+            'result_token' => $resultToken,
             'can_save' => $request->user() !== null,
         ]);
     }
 
-    public function store(Request $request, TripPersistenceService $trips): JsonResponse
-    {
+        public function store(Request $request, TripPersistenceService $trips): JsonResponse
+        {
         $result = $request->session()->get(self::SESSION_KEY);
-        abort_unless(($result['user_id'] ?? null) === $request->user()->id && is_array($result['data'] ?? null), 409,
-            'Chưa có kết quả chuyến đi để lưu. Hãy tính lại lịch trình.');
+        abort_unless(
+            is_array($result) &&
+            ($result['is_demo'] ?? true) === false &&
+            ($result['user_id'] ?? null) === $request->user()->id &&
+            is_array($result['data'] ?? null) &&
+            is_string($request->input('result_token')) &&
+            is_string($result['result_token'] ?? null) &&
+            $request->input('result_token') === $result['result_token'],
+            409,
+            'Chưa có kết quả chuyến đi hợp lệ để lưu. Hãy tính lại lịch trình.'
+        );
 
         $trip = $trips->save($request->user(), $result['data'], $result['stops'] ?? []);
         $request->session()->forget(self::SESSION_KEY);
@@ -122,7 +136,7 @@ class TripController
             ->map(fn (string $code) => ['code' => $code] + $network[$code])->values()->all();
 
         return response()->json([
-            'trip' => ['vehicle_name' => $trip->vehicle?->name] + $trip->makeHidden(['vehicle', 'suggestedPackage', 'stops'])->toArray(),
+            'trip' => ['vehicle_name' => $trip->vehicle_name ?? $trip->vehicle?->name] + $trip->makeHidden(['vehicle', 'suggestedPackage', 'stops'])->toArray(),
             'stops' => $trip->stops->map(fn ($stop) => $stop->makeHidden('station')->toArray()
                 + $stop->station->only(['code', 'name', 'province', 'power_kw'])),
             'route' => $trip->feasible ? [

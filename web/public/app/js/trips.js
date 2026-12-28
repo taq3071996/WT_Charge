@@ -121,7 +121,10 @@ async function drawTrip(ctx, r, back) {
     if (!state.user) { result = null; return requireLogin(); }
     busy(e.currentTarget, 'Đang lưu…', async () => {
       try {
-        r.saved_id = (await api('/api/app/trips', { method: 'POST' })).id;
+          r.saved_id = (await api('/api/app/trips', {
+          method: 'POST',
+          body: { result_token: r.result_token }
+        })).id;
         toast('Đã lưu chuyến đi.');
         go(`#/trip/${r.saved_id}`);
       } catch (err) { toast(err.message, true); }
@@ -148,6 +151,6 @@ export async function savedTrips(ctx) {
   const { data } = await api('/api/app/trips');
   ctx.render(`${header('Chuyến đã lưu', { back: '#/trips' })}<div class="body flush">${data.length ? `<div class="card listcard"><div class="list">${data.map((t) => `
     <a class="list-item" href="#/trip/${t.id}"><span class="ic">${icon('route', 20)}</span><div class="main"><div class="title">${esc(t.origin_name)} → ${esc(t.destination_name)}</div>
-      <div class="muted small">${dateText(t.created_at, false)} · ${t.feasible ? `${num(t.total_distance_km, 0)} km · ${t.stops_count} điểm sạc` : 'Không khả thi'}</div></div><span class="muted">›</span></a>`).join('')}</div></div>`
+      <div class="muted small">${dateText(t.created_at, false, 'Asia/Ho_Chi_Minh')} · ${t.feasible ? `${num(t.total_distance_km, 0)} km · ${t.stops_count} điểm sạc` : 'Không khả thi'}</div></div><span class="muted">›</span></a>`).join('')}</div></div>`
     : empty('route', 'Bạn chưa lưu chuyến đi nào.')}<a class="btn" href="#/trips">Lập lịch trình mới</a></div>`);
 }

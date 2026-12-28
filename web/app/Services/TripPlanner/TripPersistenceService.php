@@ -30,8 +30,8 @@ class TripPersistenceService
             $trip = Trip::create([
                 'user_id' => $user->id,
                 'vehicle_id' => $vehicleId,
-                'suggested_package_id' =>
-                    $data['suggested_package_id'] ?? null,
+                'vehicle_name' => $data['vehicle_name'] ?? null,
+                'suggested_package_id' =>$data['suggested_package_id'] ?? null,
 
                 'origin_name' => $data['origin_name'],
                 'origin_lat' => $data['origin_lat'],

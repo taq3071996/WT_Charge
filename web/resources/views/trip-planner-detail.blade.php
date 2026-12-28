@@ -108,7 +108,7 @@
 
         <p>
             Ngày lập kế hoạch:
-            {{ $trip->created_at->format('d/m/Y H:i') }}
+            {{ $trip->created_at->copy()->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i') }}
         </p>
 
         <span class="badge {{ $trip->feasible ? '' : 'badge-danger' }}">
@@ -127,7 +127,7 @@
 
         <p>
             <strong>Loại xe:</strong>
-            {{ $trip->vehicle?->name ?? 'Chưa xác định' }}
+            {{ $trip->vehicle_name ?? $trip->vehicle?->name ?? 'Chưa xác định' }}
         </p>
 
         <p>
