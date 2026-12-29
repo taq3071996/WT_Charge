@@ -36,3 +36,11 @@
 
 - **Mô phỏng trụ và App (25/12/2026):** dùng AI (Claude Code) để viết bản mô phỏng trụ sạc và Core trong `MoPhong/` (trạng thái cổng theo OCPP 1.6 rút gọn, công tơ kWh, tự dừng khi hết gói, trừ kWh qua API nội bộ của web) và webapp giao diện điện thoại trong `App/` (đọc ảnh QR `WTC:mã trạm:số cổng`, liên kết trụ, theo dõi phiên, biên nhận). Logic trừ kWh được đối chiếu với `QuotaService` của Mai; có 14 test tự động và đã chạy thử trọn luồng trên máy cá nhân.
 - **Sửa lỗi VNPay (27/12/2026):** dùng AI (Claude Code) để đọc PR #20, viết test tái hiện lỗi 422 khi giao dịch thứ hai thất bại sau khi đơn đã thanh toán, và sửa `PaymentService`.
+
+## Trương Anh Quân - Tài khoản, quản trị và review dữ liệu trạm sạc
+
+- **Giai đoạn 0 (23/12/2026), môi trường và Git:** dùng AI (Google Gemini) hướng dẫn cài đặt Laragon, VS Code, Git/GitHub, tách nhánh `feat/auth-and-account` và xử lý tạm `SESSION_DRIVER=file` trong file `.env` cá nhân khi chưa kết nối PostgreSQL. Tự chạy thử tại `127.0.0.1:8000` và kiểm tra `git status` đảm bảo không commit file `.env` hay thư mục `database/`.
+- **Giai đoạn 1 (23/12/2026), phân quyền:** dùng AI tổng hợp bảng phân quyền 4 vai trò (`docs/admin/role-matrix.md`) và đối chiếu với bản phác thảo cũ `user-roles.docx`. Tự rà soát và quyết định giữ nguyên `role-matrix.md` theo định hướng gói kWh trả trước của nhóm.
+- **Giai đoạn 2–3 (23/12/2026), giao diện tài khoản và quản trị:** dùng AI (Google Gemini) sinh mã nguồn tĩnh (HTML, Tailwind CSS, không inline style, mock data) cho 4 màn hình: Đăng nhập (`auth/login.blade.php`), Đăng ký (`auth/register.blade.php`), Tổng quan tài khoản & Xe của tôi (`account/index.blade.php`), và Admin Dashboard kèm biểu đồ doanh thu **Chart.js** (`admin/index.blade.php`). Tự dán code, đối chiếu với wireframe, kiểm tra hiển thị trên trình duyệt và push lên nhánh `feat/auth-and-account` cùng 4 route trong `web/routes/web.php`.
+- **Review PR #4 (Đinh Thị Yến Nhi) (24/12/2026):** dùng AI hỗ trợ đọc code (`web/routes/stations.php`, `web.php`, `index.blade.php`), kiểm chứng công thức sai số trong `calibration_20_pairs.csv` (20/20 dòng khớp, trung bình 5.88%, min 2.92%, max 9.99%), phát hiện lệch số liệu trong mô tả PR (`2.96%` so với `5.88%`) và hướng dẫn gỡ xung đột (merge conflicts) ở `web/routes/web.php`. Tự thao tác *Accept both changes*, *Mark as resolved* và *Commit merge* trên GitHub.
+
