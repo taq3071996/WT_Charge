@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Trip;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -13,6 +14,7 @@ class TripSaveTest extends TestCase
     private function tripResult(User $user): array
     {
         return [
+            'result_token' => 'test-result-token',
             'is_demo' => false,
             'user_id' => $user->id,
             'data' => [
@@ -49,7 +51,9 @@ class TripSaveTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->post(route('trip-planner.save'))
+            ->post(route('trip-planner.save'), [
+                'result_token' => 'test-result-token',
+            ])
             ->assertRedirect(route('trip-planner'))
             ->assertSessionHas('error');
 
@@ -65,7 +69,9 @@ class TripSaveTest extends TestCase
 
         $this->actingAs($user)
             ->withSession(['trip_planner_result' => $result])
-            ->post(route('trip-planner.save'))
+            ->post(route('trip-planner.save'), [
+                'result_token' => $result['result_token'],
+            ])
             ->assertRedirect(route('trip-planner'))
             ->assertSessionHas('error');
 
@@ -75,12 +81,13 @@ class TripSaveTest extends TestCase
     public function test_user_can_save_valid_trip(): void
     {
         $user = User::factory()->create();
+        $result = $this->tripResult($user);
 
         $response = $this->actingAs($user)
-            ->withSession([
-                'trip_planner_result' => $this->tripResult($user),
-            ])
-            ->post(route('trip-planner.save'));
+            ->withSession(['trip_planner_result' => $result])
+            ->post(route('trip-planner.save'), [
+                'result_token' => $result['result_token'],
+            ]);
 
         $this->assertDatabaseHas('trips', [
             'user_id' => $user->id,
@@ -88,7 +95,7 @@ class TripSaveTest extends TestCase
             'destination_name' => 'Đà Lạt',
         ]);
 
-        $trip = \App\Models\Trip::firstOrFail();
+        $trip = Trip::firstOrFail();
 
         $response->assertRedirect(
             route('trip-planner.detail', $trip->id)
@@ -101,12 +108,13 @@ class TripSaveTest extends TestCase
     {
         $user = User::factory()->create();
         $otherUser = User::factory()->create();
+        $result = $this->tripResult($otherUser);
 
         $this->actingAs($user)
-            ->withSession([
-                'trip_planner_result' => $this->tripResult($otherUser),
+            ->withSession(['trip_planner_result' => $result])
+            ->post(route('trip-planner.save'), [
+                'result_token' => $result['result_token'],
             ])
-            ->post(route('trip-planner.save'))
             ->assertRedirect(route('trip-planner'));
 
         $this->assertDatabaseCount('trips', 0);
@@ -115,15 +123,201 @@ class TripSaveTest extends TestCase
     public function test_user_cannot_save_same_result_twice(): void
     {
         $user = User::factory()->create();
+        $result = $this->tripResult($user);
+
+        $this->actingAs($user)
+            ->withSession(['trip_planner_result' => $result])
+            ->post(route('trip-planner.save'), [
+                'result_token' => $result['result_token'],
+            ]);
+
+        $this->post(route('trip-planner.save'), [
+            'result_token' => $result['result_token'],
+        ])->assertRedirect(route('trip-planner'));
+
+        $this->assertDatabaseCount('trips', 1);
+    }
+
+    public function test_web_save_does_not_clear_pwa_result(): void
+    {
+        $user = User::factory()->create();
+
+        $webResult = $this->tripResult($user);
+        $appResult = $this->tripResult($user);
+
+        $appResult['result_token'] = 'app-result-token';
+        $appResult['data']['destination_name'] = 'Vũng Tàu';
+
+        $this->actingAs($user)
+            ->withSession([
+                'trip_planner_result' => $webResult,
+                'app_trip_planner_result' => $appResult,
+            ])
+            ->post(route('trip-planner.save'), [
+                'result_token' => $webResult['result_token'],
+            ])
+            ->assertSessionMissing('trip_planner_result')
+            ->assertSessionHas('app_trip_planner_result', $appResult);
+
+        $this->assertDatabaseHas('trips', [
+            'user_id' => $user->id,
+            'destination_name' => 'Đà Lạt',
+        ]);
+    }
+
+    public function test_saved_trip_preserves_vehicle_name(): void
+    {
+        $user = User::factory()->create();
+        $result = $this->tripResult($user);
+
+        $result['data']['vehicle_name'] = 'VinFast VF 8';
+
+        $this->actingAs($user)
+            ->withSession(['trip_planner_result' => $result])
+            ->post(route('trip-planner.save'), [
+                'result_token' => $result['result_token'],
+            ]);
+
+        $this->assertDatabaseHas('trips', [
+            'user_id' => $user->id,
+            'vehicle_name' => 'VinFast VF 8',
+        ]);
+
+        $trip = Trip::firstOrFail();
+
+        $this->get(route('trip-planner.detail', $trip->id))
+            ->assertOk()
+            ->assertSee('VinFast VF 8');
+
+        $this->get(route('trip-planner.history'))
+            ->assertOk()
+            ->assertSee('VinFast VF 8');
+    }
+
+    public function test_trip_displays_vietnam_timezone(): void
+    {
+        config(['app.timezone' => 'UTC']);
+
+        $user = User::factory()->create();
+        $result = $this->tripResult($user);
+
+        $this->actingAs($user)
+            ->withSession(['trip_planner_result' => $result])
+            ->post(route('trip-planner.save'), [
+                'result_token' => $result['result_token'],
+            ]);
+
+        $trip = Trip::firstOrFail();
+        $trip->created_at = '2026-12-28 20:00:00';
+        $trip->save();
+
+        $this->get(route('trip-planner.detail', $trip->id))
+            ->assertOk()
+            ->assertSee('29/12/2026 03:00');
+
+        $this->get(route('trip-planner.history'))
+            ->assertOk()
+            ->assertSee('29/12/2026');
+    }
+
+    public function test_pwa_save_does_not_clear_web_result(): void
+    {
+        $user = User::factory()->create();
+
+        $webResult = $this->tripResult($user);
+        $appResult = $this->tripResult($user);
+
+        $appResult['result_token'] = 'app-result-token';
+        $appResult['data']['destination_name'] = 'Vũng Tàu';
+
+        $this->actingAs($user)
+            ->withSession([
+                'trip_planner_result' => $webResult,
+                'app_trip_planner_result' => $appResult,
+            ])
+            ->postJson('/api/app/trips', [
+                'result_token' => $appResult['result_token'],
+            ])
+            ->assertCreated()
+            ->assertSessionMissing('app_trip_planner_result')
+            ->assertSessionHas('trip_planner_result', $webResult);
+
+        $this->assertDatabaseHas('trips', [
+            'user_id' => $user->id,
+            'destination_name' => 'Vũng Tàu',
+        ]);
+    }
+
+    public function test_web_cannot_save_without_token(): void
+    {
+        $user = User::factory()->create();
 
         $this->actingAs($user)
             ->withSession([
                 'trip_planner_result' => $this->tripResult($user),
             ])
-            ->post(route('trip-planner.save'));
+            ->post(route('trip-planner.save'))
+            ->assertRedirect(route('trip-planner'))
+            ->assertSessionHas('error');
 
-        $this->post(route('trip-planner.save'))
-            ->assertRedirect(route('trip-planner'));
+        $this->assertDatabaseCount('trips', 0);
+    }
+
+    public function test_web_rejects_stale_result_token(): void
+    {
+        $user = User::factory()->create();
+        $result = $this->tripResult($user);
+
+        $this->actingAs($user)
+            ->withSession(['trip_planner_result' => $result])
+            ->post(route('trip-planner.save'), [
+                'result_token' => 'old-result-token',
+            ])
+            ->assertRedirect(route('trip-planner'))
+            ->assertSessionHas('error')
+            ->assertSessionHas('trip_planner_result', $result);
+
+        $this->assertDatabaseCount('trips', 0);
+
+        $this->post(route('trip-planner.save'), [
+            'result_token' => $result['result_token'],
+        ]);
+
+        $this->assertDatabaseCount('trips', 1);
+    }
+
+    public function test_pwa_cannot_save_without_token(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->withSession([
+                'app_trip_planner_result' => $this->tripResult($user),
+            ])
+            ->postJson('/api/app/trips')
+            ->assertStatus(409);
+
+        $this->assertDatabaseCount('trips', 0);
+    }
+
+    public function test_pwa_rejects_stale_result_token(): void
+    {
+        $user = User::factory()->create();
+        $result = $this->tripResult($user);
+
+        $this->actingAs($user)
+            ->withSession(['app_trip_planner_result' => $result])
+            ->postJson('/api/app/trips', [
+                'result_token' => 'old-result-token',
+            ])
+            ->assertStatus(409)
+            ->assertSessionHas('app_trip_planner_result', $result);
+
+        $this->assertDatabaseCount('trips', 0);
+
+        $this->postJson('/api/app/trips', [
+            'result_token' => $result['result_token'],
+        ])->assertCreated();
 
         $this->assertDatabaseCount('trips', 1);
     }

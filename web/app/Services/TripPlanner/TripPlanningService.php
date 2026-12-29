@@ -157,6 +157,7 @@ class TripPlanningService
         return [
             'data' => $trip + [
                 'vehicle_id' => $vehicle['vehicle_id'],
+                'vehicle_name' => $vehicle['name'],
                 'suggested_package_id' => $package?->id,
                 'origin_name' => $origin['name'],
                 'origin_lat' => $origin['lat'],

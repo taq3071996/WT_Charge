@@ -109,7 +109,9 @@ class TripRoutingTest extends TestCase
         $this->actingAs($user)->get(route('trip-planner'))->assertOk()->assertSee('Xe nhỏ của tôi');
 
         $response = $this->trip(['vehicle' => "mine-$vehicle->id"])->assertOk()->assertSee('Xe nhỏ của tôi');
-        $this->post(route('trip-planner.save'))->assertRedirect();
+        $this->post(route('trip-planner.save'), [
+        'result_token' => session('trip_planner_result.result_token'),
+        ])->assertRedirect();
 
         $trip = Trip::with('stops')->sole();
         $this->assertSame($vehicle->id, $trip->vehicle_id);
