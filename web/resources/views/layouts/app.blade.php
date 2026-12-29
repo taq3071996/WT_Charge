@@ -111,6 +111,13 @@
     </header>
 
     <main class="flex-1">
+        {{-- Tiêu đề trang đã được Blade mã hóa ký tự đặc biệt, HtmlString để không mã hóa lần nữa --}}
+        @if (! request()->is('/') && $__env->hasSection('title'))
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5">
+                <x-breadcrumb :current="new \Illuminate\Support\HtmlString($__env->yieldContent('title'))" />
+            </div>
+        @endif
+
         {{-- THÔNG BÁO --}}
         @if (session('ok') || session('error'))
             <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 space-y-3">
