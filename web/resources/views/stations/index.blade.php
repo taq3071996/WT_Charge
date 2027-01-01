@@ -141,7 +141,6 @@
         <div id="map" aria-label="Bản đồ vị trí trạm sạc"></div>
         <aside class="panel side-panel">
             <h2>Tìm trạm gần nhất</h2>
-            <p class="hint">Cho phép trình duyệt truy cập vị trí, hoặc chọn một thành phố ở bộ lọc để tìm theo vị trí thủ công. Khoảng cách tuyến tạm được ước lượng từ Haversine × 1.3, chưa phải đường đi thực tế.</p>
             <div class="result" id="nearest-result" aria-live="polite" hidden></div>
             <div class="legend" aria-label="Chú giải trạng thái">
                 <div class="legend-item"><span class="dot green"></span>Còn cổng trống</div>
