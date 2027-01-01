@@ -1,9 +1,8 @@
-<!doctype html>
-<html lang="vi">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Bản đồ trạm sạc | WT Charge</title>
+@extends('layouts.app')
+
+@section('title', 'Bản đồ trạm sạc')
+
+@section('full')
     <link
         rel="stylesheet"
         href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -11,73 +10,57 @@
         crossorigin=""
     >
     <style>
-        :root {
-            color-scheme: light;
-            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            color: #172033;
-            background: #f3f6fb;
-        }
-
-        * { box-sizing: border-box; }
-        body { margin: 0; }
-        .page { max-width: 1440px; margin: 0 auto; padding: 28px 20px 40px; }
-        .heading { margin-bottom: 20px; }
-        .eyebrow { margin: 0 0 6px; color: #167849; font-size: .78rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
-        h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.25rem); }
-        .intro { margin: 8px 0 0; color: #536078; }
-        .notice { margin: 18px 0; padding: 13px 16px; border: 1px solid #f2cf76; border-radius: 10px; background: #fff8e6; color: #694900; line-height: 1.5; }
-        .panel { padding: 18px; border: 1px solid #e0e6ef; border-radius: 14px; background: #fff; box-shadow: 0 5px 22px rgb(26 43 72 / 5%); }
-        .toolbar { display: grid; grid-template-columns: repeat(3, minmax(150px, 1fr)); gap: 14px; align-items: end; }
-        .field label { display: block; margin-bottom: 6px; color: #46536b; font-size: .88rem; font-weight: 700; }
-        select, button { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #cbd4e1; border-radius: 8px; background: #fff; color: #172033; font: inherit; }
-        select:focus, button:focus-visible { outline: 3px solid rgb(37 99 235 / 22%); outline-offset: 1px; }
-        .actions { display: flex; flex-wrap: wrap; gap: 9px; grid-column: 1 / -1; }
-        button { width: auto; cursor: pointer; font-weight: 700; }
-        button.primary { border-color: #167849; background: #167849; color: #fff; }
-        button:hover { filter: brightness(.96); }
-        button:disabled { cursor: wait; opacity: .65; }
-        .summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 14px; color: #536078; font-size: .94rem; }
-        .summary strong { color: #172033; }
-        .map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; margin-top: 18px; }
-        #map { min-height: 560px; border-radius: 12px; background: #e5edf3; }
-        .side-panel h2 { margin: 0 0 8px; font-size: 1.1rem; }
-        .hint, .result { color: #59667d; font-size: .93rem; line-height: 1.55; }
-        .result { margin-top: 14px; padding: 13px; border-radius: 10px; background: #f0f7f3; color: #234635; }
-        .result[hidden] { display: none; }
-        .result p { margin: 5px 0; }
-        .legend { display: grid; gap: 9px; margin-top: 20px; color: #46536b; font-size: .9rem; }
-        .legend-item { display: flex; align-items: center; gap: 8px; }
-        .dot { width: 11px; height: 11px; border-radius: 50%; }
-        .green { background: #16834a; }
-        .orange { background: #e98716; }
-        .red { background: #d33c3c; }
-        .error { margin-top: 10px; color: #b42318; font-size: .92rem; }
-        .error:empty { display: none; }
+        .stations-page, .stations-page *, .stations-page *::before, .stations-page *::after { box-sizing: border-box; }
+        .stations-page { max-width: 1440px; margin: 0 auto; padding: 28px 20px 40px; color: #172033; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+        .stations-page .heading { margin-bottom: 20px; }
+        .stations-page h1 { margin: 0; color: #0123a1; font-size: clamp(1.65rem, 4vw, 2.25rem); font-weight: 700; letter-spacing: -.025em; }
+        .stations-page .intro { margin: 8px 0 0; color: #536078; }
+        .stations-page .panel { padding: 18px; border: 1px solid #e0e6ef; border-radius: 14px; background: #fff; box-shadow: 0 5px 22px rgb(26 43 72 / 5%); }
+        .stations-page .toolbar { display: grid; grid-template-columns: repeat(3, minmax(150px, 1fr)); gap: 14px; align-items: end; }
+        .stations-page .field label { display: block; margin-bottom: 6px; color: #46536b; font-size: .88rem; font-weight: 700; }
+        .stations-page select, .stations-page button { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #cbd4e1; border-radius: 8px; background: #fff; color: #172033; font: inherit; }
+        .stations-page select:focus, .stations-page button:focus-visible { outline: 3px solid rgb(234 88 12 / 22%); outline-offset: 1px; }
+        .stations-page .actions { display: flex; flex-wrap: wrap; gap: 9px; grid-column: 1 / -1; }
+        .stations-page button { width: auto; cursor: pointer; font-weight: 700; }
+        .stations-page button.primary { border-color: #ea580c; background: #ea580c; color: #fff; }
+        .stations-page button:hover { filter: brightness(.96); }
+        .stations-page button:disabled { cursor: wait; opacity: .65; }
+        .stations-page .summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 14px; color: #536078; font-size: .94rem; }
+        .stations-page .summary strong { color: #172033; }
+        .stations-page .map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; margin-top: 18px; }
+        .stations-page #map { min-height: 560px; border-radius: 12px; background: #e5edf3; }
+        .stations-page .side-panel h2 { margin: 0 0 8px; font-size: 1.1rem; font-weight: 700; }
+        .stations-page .hint, .stations-page .result { color: #59667d; font-size: .93rem; line-height: 1.55; }
+        .stations-page .result { margin-top: 14px; padding: 13px; border: 1px solid #fed7aa; border-radius: 10px; background: #fff7ed; color: #334155; }
+        .stations-page .result[hidden] { display: none; }
+        .stations-page .result p { margin: 5px 0; }
+        .stations-page .legend { display: grid; gap: 9px; margin-top: 20px; color: #46536b; font-size: .9rem; }
+        .stations-page .legend-item { display: flex; align-items: center; gap: 8px; }
+        .stations-page .dot { width: 11px; height: 11px; border-radius: 50%; }
+        .stations-page .green { background: #16834a; }
+        .stations-page .orange { background: #e98716; }
+        .stations-page .red { background: #d33c3c; }
+        .stations-page .error { margin-top: 10px; color: #b42318; font-size: .92rem; }
+        .stations-page .error:empty { display: none; }
         @media (max-width: 850px) {
-            .map-layout { grid-template-columns: 1fr; }
-            #map { min-height: 460px; }
-            .toolbar { grid-template-columns: repeat(2, minmax(130px, 1fr)); }
+            .stations-page .map-layout { grid-template-columns: 1fr; }
+            .stations-page #map { min-height: 460px; }
+            .stations-page .toolbar { grid-template-columns: repeat(2, minmax(130px, 1fr)); }
         }
         @media (max-width: 520px) {
-            .page { padding: 20px 12px 28px; }
-            .toolbar { grid-template-columns: 1fr; }
-            .actions { display: grid; grid-template-columns: 1fr; }
-            .actions button { width: 100%; }
-            #map { min-height: 390px; }
+            .stations-page { padding: 20px 12px 28px; }
+            .stations-page .toolbar { grid-template-columns: 1fr; }
+            .stations-page .actions { display: grid; grid-template-columns: 1fr; }
+            .stations-page .actions button { width: 100%; }
+            .stations-page #map { min-height: 390px; }
         }
     </style>
-</head>
-<body>
-<main class="page">
+
+<div class="stations-page">
     <header class="heading">
-        <p class="eyebrow">WT Charge · Dữ liệu &amp; bản đồ</p>
         <h1>Bản đồ trạm sạc</h1>
         <p class="intro">Tra cứu trạm sạc xe điện và ước lượng khoảng cách từ vị trí của bạn.</p>
     </header>
-
-    <div class="notice" role="note">
-        <strong>Lưu ý:</strong> Dữ liệu trạm sạc, công suất, số cổng và trạng thái hiển thị là dữ liệu mô phỏng phục vụ mục đích nghiên cứu/trình diễn.
-    </div>
 
     <section class="panel" aria-label="Bộ lọc trạm sạc">
         <div class="toolbar">
@@ -141,7 +124,6 @@
         <div id="map" aria-label="Bản đồ vị trí trạm sạc"></div>
         <aside class="panel side-panel">
             <h2>Tìm trạm gần nhất</h2>
-            <p class="hint">Cho phép trình duyệt truy cập vị trí, hoặc chọn một thành phố ở bộ lọc để tìm theo vị trí thủ công. Khoảng cách tuyến tạm được ước lượng từ Haversine × 1.3, chưa phải đường đi thực tế.</p>
             <div class="result" id="nearest-result" aria-live="polite" hidden></div>
             <div class="legend" aria-label="Chú giải trạng thái">
                 <div class="legend-item"><span class="dot green"></span>Còn cổng trống</div>
@@ -150,7 +132,7 @@
             </div>
         </aside>
     </section>
-</main>
+</div>
 
 <script
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
@@ -161,12 +143,23 @@
     const initialStations = @json($stations);
     const stationsUrl = @json(url('/api/stations'));
     const nearestUrl = @json(url('/api/stations/nearest'));
-    const map = L.map('map').setView([16.2, 107.4], 5);
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
+    const vietnamBounds = L.latLngBounds(
+        [8.18, 102.14],
+        [23.39, 109.46]
+    );
+
+    const map = L.map('map', {
+        maxBounds: vietnamBounds,
+        maxBoundsViscosity: 1.0,
+        minZoom: 6
+    }).setView([16.2, 107.4], 6);
+
+   L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=vi&x={x}&y={y}&z={z}', {
+    subdomains: ['0', '1', '2', '3'],
+    maxZoom: 20,
+    attribution: '&copy; Google Maps'
+}).addTo(map);
 
     const markersLayer = L.layerGroup().addTo(map);
     let routeLine = null;
@@ -348,5 +341,4 @@
 
     renderStations(initialStations);
 </script>
-</body>
-</html>
+@endsection
