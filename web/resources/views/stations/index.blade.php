@@ -18,7 +18,7 @@
             background: #f3f6fb;
         }
 
-        * { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; }
         body { margin: 0; }
         .page { max-width: 1440px; margin: 0 auto; padding: 28px 20px 40px; }
         .heading { margin-bottom: 20px; }
@@ -161,12 +161,23 @@
     const initialStations = @json($stations);
     const stationsUrl = @json(url('/api/stations'));
     const nearestUrl = @json(url('/api/stations/nearest'));
-    const map = L.map('map').setView([16.2, 107.4], 5);
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
+    const vietnamBounds = L.latLngBounds(
+        [8.18, 102.14],
+        [23.39, 109.46]
+    );
+
+    const map = L.map('map', {
+        maxBounds: vietnamBounds,
+        maxBoundsViscosity: 1.0,
+        minZoom: 6
+    }).setView([16.2, 107.4], 6);
+
+   L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=vi&x={x}&y={y}&z={z}', {
+    subdomains: ['0', '1', '2', '3'],
+    maxZoom: 20,
+    attribution: '&copy; Google Maps'
+}).addTo(map);
 
     const markersLayer = L.layerGroup().addTo(map);
     let routeLine = null;
