@@ -13,14 +13,8 @@
         .stations-page, .stations-page *, .stations-page *::before, .stations-page *::after { box-sizing: border-box; }
         .stations-page { max-width: 1440px; margin: 0 auto; padding: 28px 20px 40px; color: #172033; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
         .stations-page .heading { margin-bottom: 20px; }
-        .stations-page .breadcrumb { margin: 0 0 14px; color: #475569; font-size: .9rem; }
-        .stations-page .breadcrumb a { color: #172554; font-weight: 600; text-decoration: none; }
-        .stations-page .breadcrumb a:hover { text-decoration: underline; }
-        .stations-page .breadcrumb [aria-current="page"] { color: #64748b; }
-        .stations-page .eyebrow { margin: 0 0 6px; color: #ea580c; font-size: .78rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
-        .stations-page h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.25rem); font-weight: 700; letter-spacing: -.025em; }
+        .stations-page h1 { margin: 0; color: #0123a1; font-size: clamp(1.65rem, 4vw, 2.25rem); font-weight: 700; letter-spacing: -.025em; }
         .stations-page .intro { margin: 8px 0 0; color: #536078; }
-        .stations-page .notice { margin: 18px 0; padding: 13px 16px; border: 1px solid #e2e8f0; border-left: 4px solid #f59e0b; border-radius: 10px; background: #fff; color: #334155; line-height: 1.5; }
         .stations-page .panel { padding: 18px; border: 1px solid #e0e6ef; border-radius: 14px; background: #fff; box-shadow: 0 5px 22px rgb(26 43 72 / 5%); }
         .stations-page .toolbar { display: grid; grid-template-columns: repeat(3, minmax(150px, 1fr)); gap: 14px; align-items: end; }
         .stations-page .field label { display: block; margin-bottom: 6px; color: #46536b; font-size: .88rem; font-weight: 700; }
@@ -64,18 +58,9 @@
 
 <div class="stations-page">
     <header class="heading">
-        <nav class="breadcrumb" aria-label="Điều hướng">
-            <a href="{{ url('/') }}">← Trang chủ</a>
-            <span aria-current="page"> / Bản đồ trạm sạc</span>
-        </nav>
-        <p class="eyebrow">WT Charge · Dữ liệu &amp; bản đồ</p>
         <h1>Bản đồ trạm sạc</h1>
         <p class="intro">Tra cứu trạm sạc xe điện và ước lượng khoảng cách từ vị trí của bạn.</p>
     </header>
-
-    <div class="notice" role="note">
-        <strong>Lưu ý:</strong> Dữ liệu trạm sạc, công suất, số cổng và trạng thái hiển thị là dữ liệu mô phỏng phục vụ mục đích nghiên cứu/trình diễn.
-    </div>
 
     <section class="panel" aria-label="Bộ lọc trạm sạc">
         <div class="toolbar">
